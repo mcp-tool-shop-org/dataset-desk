@@ -5455,7 +5455,7 @@
           "path": "pyproject.toml"
         },
         {
-          "hash": "c027988fb2d97f16b6f344ffd2de6907faba4592439099f242a32fa01c4af2da",
+          "hash": "a1ffed58f3d3913737acd2b24431084b530717be32d2366ab9ee4ff550069b26",
           "path": "uv.lock"
         },
         {
@@ -6555,11 +6555,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "f61e49d76eb30f7077eb7229e335aee6ea1ee884f0171b3f306ac2c34a1ae5aa",
+          "hash": "693e789fe5aed07839ab3691494634207c732cdf6e91fbe2c57d1f799a3ad5e2",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "3d6a0ba855f8b5fdd67cf410eca7311b73b2cc857a2758f8899d0b4c8e9528d9",
+          "hash": "0b160438385bead1ea3bcf51bd088c6fd3974229021a376667dab925ee301398",
           "path": "site/package.json"
         },
         {
@@ -6717,7 +6717,7 @@
           "testFramework": "unittest"
         },
         {
-          "hash": "7bba768563327b56b4e9fd3412218e75fd6896817ab5d967ed34e0d11d8885b8",
+          "hash": "3155122678904ad8b3c2f2940004dd23e6f77a35092e69e62501c34beccadf75",
           "importOrder": [
             "tests/fakes.py",
             "tests/fake_colab_desk.py",
@@ -7497,7 +7497,7 @@
   ],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "51272044553d56ba0b32755bdcad833797f42c51",
+    "commit": "c6813f0b5c316c03339695f5a418e49e49e991f1",
     "tracked": 67
   },
   "landings": [
