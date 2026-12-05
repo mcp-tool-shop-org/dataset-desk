@@ -21,47 +21,30 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 3,
+      "changed": 4,
       "moved": 0,
-      "parts": 2,
+      "parts": 3,
       "removed": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-11-12; 3 files changed content.",
+        "sentence": "Nothing structural changed since 2026-11-12; 4 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "f63044c99e94a84abca44adbaa467e9d5872d75d",
-      "generatedAt": "2026-11-12T21:49:20.792Z"
+      "commit": "51272044553d56ba0b32755bdcad833797f42c51",
+      "generatedAt": "2026-11-12T22:52:49.938Z"
     },
     "unchanged": true
   },
-  "changesTogether": [
-    {
-      "a": "scripts/colab/desk_draft_helper.py",
-      "b": "tests/test_colab_draft_lane.py",
-      "either": 8,
-      "partLabels": [
-        "scripts",
-        "tests"
-      ],
-      "parts": [
-        "scripts",
-        "tests"
-      ],
-      "relation": "none",
-      "shared": 7
-    }
-  ],
+  "changesTogether": [],
   "changesTogetherNote": [
-    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "51272044553d56ba0b32755bdcad833797f42c51",
+  "commit": "c6813f0b5c316c03339695f5a418e49e49e991f1",
   "defaultBranch": "main",
   "derived": "6 parts, mostly Python (20 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.",
   "doors": [
@@ -209,7 +192,7 @@
   "edges": [],
   "engine": "1.26.0",
   "generated": [],
-  "generatedAt": "2026-11-12T22:52:49.938Z",
+  "generatedAt": "2026-12-05T18:32:53.410Z",
   "limits": [
     "3 imports could not be resolved: `scripts/colab/desk_bundle_now.py` imports a path built at run time; `tests/test_colab_draft_lane.py` imports a path built at run time; `tests/test_training_captions.py` imports a path built at run time.",
     "6 writes and 7 reads use paths built at run time and are not named here.",
