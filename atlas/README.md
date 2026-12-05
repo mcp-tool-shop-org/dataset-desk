@@ -1,6 +1,6 @@
 # dataset-desk: how it works
 
-Mapped at 2026-12-05 from commit c6813f0 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 4a64276 by Atlas 1.28.0.
 
 ## What this is
 
@@ -8,9 +8,9 @@ dataset-desk: a review desk for visual datasets — duplicates, outliers, search
 
 6 parts, mostly Python (20 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.
 
-## What changed since 2026-11-12 (5127204)
+## What changed since 2026-12-05 (c6813f0)
 
-Nothing structural changed since 2026-11-12; 4 files changed content.
+Nothing structural changed since 2026-12-05; 1 file changed content.
 
 ## What comes in
 
