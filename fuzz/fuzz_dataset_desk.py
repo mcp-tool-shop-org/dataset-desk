@@ -35,7 +35,7 @@ def _fuzz_json_line_map_and_rules(data: bytes) -> None:
     description_gate._json_line_map(text)
     try:
         decoded = json.loads(text)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return
     try:
         description_gate.coerce_caption_rules(decoded)
@@ -61,7 +61,7 @@ def _fuzz_gate_records_and_text(data: bytes) -> None:
 
     try:
         decoded = json.loads(text)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         decoded = None
 
     if isinstance(decoded, list):

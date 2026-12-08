@@ -266,7 +266,7 @@ def _resolve_project_pool_tag(project: str, caption_config: str | None = None) -
         try:
             with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError) as err:
             raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse project config {path!r}: {err}", cause=err) from err
         if not isinstance(doc, dict):
             raise DeskError("INPUT_BAD_ARGUMENT", f"project config {path!r} must be a JSON object")
@@ -497,7 +497,7 @@ def _load_user_pool_config() -> tuple[str | None, str | None, list[str]]:
     try:
         with open(cfg_path, encoding="utf-8") as f:
             doc = json.load(f)
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError) as err:
         raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse user config {cfg_path!r}: {err}", cause=err) from err
     if not isinstance(doc, dict):
         raise DeskError("INPUT_BAD_ARGUMENT", f"user config {cfg_path!r} must be a JSON object")
@@ -610,7 +610,7 @@ def _resolve_pool_detection_with_stems(
         try:
             with open(abs_m, encoding="utf-8") as f:
                 doc = json.load(f)
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError) as err:
             raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse pool manifest {abs_m!r}: {err}", cause=err) from err
         parsed_hashes, parsed_stems, manifest_dirs = _parse_pool_manifest_doc(
             doc, abs_m, base_dir=os.path.dirname(abs_m)
@@ -1237,7 +1237,7 @@ def _png_prompt_meta(im) -> dict:
         return {}
     try:
         graph = json.loads(raw)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return {}
     if not isinstance(graph, dict):
         return {}
@@ -1425,7 +1425,7 @@ def load_records(project: str) -> tuple[dict, list]:
         try:
             with open(os.path.join(rdir, name), encoding="utf-8") as f:
                 r = json.load(f)
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as e:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError) as e:
             problems.append(f"{name}: {e}")
             continue
         if not isinstance(r, dict):
@@ -1511,7 +1511,7 @@ def load_wave_metadata(project: str) -> dict[str, dict]:
                                 "seed": item.get("seed"),
                                 "prompt": item.get("prompt"),
                             }
-            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
                 pass
         cur_path = os.path.join(fdir, "_curation.json")
         if os.path.isfile(cur_path):
@@ -1539,7 +1539,7 @@ def load_wave_metadata(project: str) -> dict[str, dict]:
                                 entry["curation_status"] = "failed"
                                 if isinstance(f_item, dict) and f_item.get("issues"):
                                     entry["curation_issues"] = f_item["issues"]
-            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
                 pass
     return wave_meta
 
@@ -1569,7 +1569,7 @@ def _load_scan_cache(out: str | None) -> dict[str, dict]:
                         and len(row["palette"]) == 30
                     ):
                         cache[row["sha256"]] = row
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
         return {}
     return cache
 

@@ -517,7 +517,7 @@ def load_caption_rules(project: str | None = None, config_path: str | None = Non
         with open(target, encoding="utf-8") as f:
             raw_text = f.read()
         doc = json.loads(raw_text)
-    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError) as err:
         raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse caption config {target!r}: {err}", cause=err) from err
     line_map = _json_line_map(raw_text)
     label = _config_display_label(target, project)
@@ -1262,7 +1262,7 @@ def _extract_png_prompt_text(path: str) -> str:
         return ""
     try:
         graph = json.loads(raw)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
         return ""
     if not isinstance(graph, dict):
         return ""
@@ -1311,7 +1311,7 @@ def _load_wave_prompts(project: str) -> dict[str, str]:
                 p_txt = p_raw.strip() if isinstance(p_raw, str) else ""
                 if isinstance(fname, str) and fname and p_txt:
                     prompts[f"outputs/{folder}/{fname}".replace("\\", "/")] = p_txt
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
             continue
     return prompts
 
@@ -1498,7 +1498,7 @@ def load_sidecar_import(out_dir: str) -> tuple[list[dict], list[str]]:
                     if line.strip():
                         try:
                             doc = json.loads(line)
-                        except json.JSONDecodeError:
+                        except (json.JSONDecodeError, RecursionError):
                             continue
                         if isinstance(doc, dict):
                             recs.append(doc)
@@ -1510,7 +1510,7 @@ def load_sidecar_import(out_dir: str) -> tuple[list[dict], list[str]]:
                 rep_doc = json.load(f)
             if isinstance(rep_doc, dict) and isinstance(rep_doc.get("images_without_sidecar"), list):
                 missing = [str(p) for p in rep_doc["images_without_sidecar"]]
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
             missing = []
     return recs, missing
 
@@ -1594,7 +1594,7 @@ def load_project_records(project: str) -> list[dict]:
             if isinstance(doc, dict):
                 doc.setdefault("_record_file", f"records/{name}")
                 out.append(doc)
-        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, RecursionError):
             continue
     return out
 
@@ -2084,7 +2084,7 @@ def load_seat_edits(out_dir: str) -> dict[str, dict]:
                     continue
                 try:
                     row = json.loads(line)
-                except json.JSONDecodeError:
+                except (json.JSONDecodeError, RecursionError):
                     continue
                 if (
                     isinstance(row, dict)
