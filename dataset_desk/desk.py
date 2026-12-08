@@ -266,7 +266,7 @@ def _resolve_project_pool_tag(project: str, caption_config: str | None = None) -
         try:
             with open(path, encoding="utf-8") as f:
                 doc = json.load(f)
-        except (OSError, json.JSONDecodeError) as err:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
             raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse project config {path!r}: {err}", cause=err) from err
         if not isinstance(doc, dict):
             raise DeskError("INPUT_BAD_ARGUMENT", f"project config {path!r} must be a JSON object")
@@ -497,7 +497,7 @@ def _load_user_pool_config() -> tuple[str | None, str | None, list[str]]:
     try:
         with open(cfg_path, encoding="utf-8") as f:
             doc = json.load(f)
-    except (OSError, json.JSONDecodeError) as err:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
         raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse user config {cfg_path!r}: {err}", cause=err) from err
     if not isinstance(doc, dict):
         raise DeskError("INPUT_BAD_ARGUMENT", f"user config {cfg_path!r} must be a JSON object")
@@ -610,7 +610,7 @@ def _resolve_pool_detection_with_stems(
         try:
             with open(abs_m, encoding="utf-8") as f:
                 doc = json.load(f)
-        except (OSError, json.JSONDecodeError) as err:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
             raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse pool manifest {abs_m!r}: {err}", cause=err) from err
         parsed_hashes, parsed_stems, manifest_dirs = _parse_pool_manifest_doc(
             doc, abs_m, base_dir=os.path.dirname(abs_m)
@@ -1218,7 +1218,9 @@ def _trace_sampler_text(graph: dict, link) -> str | None:
         node = graph[nid]
         if not isinstance(node, dict):
             break
-        inp = node.get("inputs") or {}
+        inp = node.get("inputs")
+        if not isinstance(inp, dict):
+            break
         for key in ("text", "prompt", "text_g", "text_l"):
             val = inp.get(key)
             if isinstance(val, str) and val.strip():
@@ -1245,11 +1247,13 @@ def _png_prompt_meta(im) -> dict:
     for node in graph.values():
         if not isinstance(node, dict):
             continue
-        cls = node.get("class_type") or ""
-        inp = node.get("inputs") or {}
+        cls = node.get("class_type")
+        inp = node.get("inputs")
+        if not isinstance(cls, str) or not isinstance(inp, dict):
+            continue
         if cls in ("KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced", "RandomNoise"):
             seed = inp.get("seed", inp.get("noise_seed"))
-            if isinstance(seed, int):
+            if isinstance(seed, int) and not isinstance(seed, bool):
                 meta.setdefault("seed", seed)
             pos_txt = _trace_sampler_text(graph, inp.get("positive"))
             if pos_txt:
@@ -1264,9 +1268,13 @@ def _png_prompt_meta(im) -> dict:
         elif cls in ("LoraLoaderModelOnly", "LoraLoader"):
             lname = inp.get("lora_name")
             if isinstance(lname, str):
-                loras.append({"name": lname, "weight": inp.get("strength_model", 1.0)})
+                weight = inp.get("strength_model", 1.0)
+                if not isinstance(weight, (int, float)) or isinstance(weight, bool):
+                    weight = 1.0
+                loras.append({"name": lname, "weight": weight})
         elif cls in ("CLIPTextEncode", "TextEncodeQwenImageEditPlus"):
-            txt = (inp.get("text") or inp.get("prompt") or "").strip()
+            raw_txt = inp.get("text") if isinstance(inp.get("text"), str) else inp.get("prompt")
+            txt = raw_txt.strip() if isinstance(raw_txt, str) else ""
             if txt:
                 fallback_texts.append(txt)
     if "prompt" not in meta and fallback_texts:
@@ -1417,13 +1425,18 @@ def load_records(project: str) -> tuple[dict, list]:
         try:
             with open(os.path.join(rdir, name), encoding="utf-8") as f:
                 r = json.load(f)
-        except (OSError, json.JSONDecodeError) as e:
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as e:
             problems.append(f"{name}: {e}")
             continue
-        c, j, prov = r.get("canon") or {}, r.get("judgment") or {}, r.get("provenance") or {}
-        status = j.get("status")
-        subj = (c.get("subject") or "").strip()
-        j_exp = (j.get("explanation") or "").strip()
+        if not isinstance(r, dict):
+            problems.append(f"{name}: expected JSON object, got {type(r).__name__}")
+            continue
+        c = r.get("canon") if isinstance(r.get("canon"), dict) else {}
+        j = r.get("judgment") if isinstance(r.get("judgment"), dict) else {}
+        prov = r.get("provenance") if isinstance(r.get("provenance"), dict) else {}
+        status = j.get("status") if isinstance(j.get("status"), str) else None
+        subj = c.get("subject").strip() if isinstance(c.get("subject"), str) else ""
+        j_exp = j.get("explanation").strip() if isinstance(j.get("explanation"), str) else ""
         # A searchable description is canon.subject, or judgment.explanation only when status is approved.
         # Rejection notes stay in judgment_note for display and are never embedded as search descriptions.
         explanation = subj or (j_exp if status == "approved" else None) or None
@@ -1436,7 +1449,11 @@ def load_records(project: str) -> tuple[dict, list]:
         else:
             modes = []
 
-        asset = (r.get("asset_path") or "").replace("\\", "/")
+        asset_raw = r.get("asset_path")
+        asset = asset_raw.replace("\\", "/") if isinstance(asset_raw, str) else ""
+        raw_prompt = prov.get("prompt")
+        raw_aid = prov.get("asset_id")
+        raw_rid = prov.get("render_id")
         entry: dict = {
             "id": r.get("id"),
             "status": status,
@@ -1444,9 +1461,9 @@ def load_records(project: str) -> tuple[dict, list]:
             "judgment_note": j_exp or None,
             "canon_subject": subj or None,
             "source": source,
-            "prompt": prov.get("prompt"),
-            "asset_id": prov.get("asset_id") or None,
-            "render_id": prov.get("render_id") or None,
+            "prompt": raw_prompt if isinstance(raw_prompt, str) else None,
+            "asset_id": raw_aid if isinstance(raw_aid, str) and raw_aid else None,
+            "render_id": raw_rid if isinstance(raw_rid, str) and raw_rid else None,
             "recorded": True,
         }
         if modes:
@@ -1476,43 +1493,53 @@ def load_wave_metadata(project: str) -> dict[str, dict]:
             try:
                 with open(gen_path, encoding="utf-8") as f:
                     gen = json.load(f)
-                base_info = {k: gen.get(k) for k in ("wave", "base", "unet", "style_prefix", "loras") if gen.get(k)}
-                for item in gen.get("items") or []:
-                    fname = item.get("file")
-                    if not fname:
-                        continue
-                    rel = f"outputs/{folder}/{fname}".replace("\\", "/")
-                    wave_meta[rel] = {
-                        **base_info,
-                        "subject_id": item.get("id"),
-                        "variation": item.get("variation"),
-                        "seed": item.get("seed"),
-                        "prompt": item.get("prompt"),
-                    }
-            except (OSError, json.JSONDecodeError):
+                if isinstance(gen, dict):
+                    base_info = {k: gen.get(k) for k in ("wave", "base", "unet", "style_prefix", "loras") if gen.get(k)}
+                    items_raw = gen.get("items")
+                    if isinstance(items_raw, list):
+                        for item in items_raw:
+                            if not isinstance(item, dict):
+                                continue
+                            fname = item.get("file")
+                            if not isinstance(fname, str) or not fname:
+                                continue
+                            rel = f"outputs/{folder}/{fname}".replace("\\", "/")
+                            wave_meta[rel] = {
+                                **base_info,
+                                "subject_id": item.get("id"),
+                                "variation": item.get("variation"),
+                                "seed": item.get("seed"),
+                                "prompt": item.get("prompt"),
+                            }
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
                 pass
         cur_path = os.path.join(fdir, "_curation.json")
         if os.path.isfile(cur_path):
             try:
                 with open(cur_path, encoding="utf-8") as f:
                     cur = json.load(f)
-                for p_item in cur.get("passed") or []:
-                    fname = p_item.get("file") if isinstance(p_item, dict) else p_item
-                    if fname:
-                        rel = f"outputs/{folder}/{fname}".replace("\\", "/")
-                        entry = wave_meta.setdefault(rel, {})
-                        entry["curation_status"] = "passed"
-                        if isinstance(p_item, dict) and p_item.get("issues"):
-                            entry["curation_issues"] = p_item["issues"]
-                for f_item in cur.get("failed") or []:
-                    fname = f_item.get("file") if isinstance(f_item, dict) else f_item
-                    if fname:
-                        rel = f"outputs/{folder}/{fname}".replace("\\", "/")
-                        entry = wave_meta.setdefault(rel, {})
-                        entry["curation_status"] = "failed"
-                        if isinstance(f_item, dict) and f_item.get("issues"):
-                            entry["curation_issues"] = f_item["issues"]
-            except (OSError, json.JSONDecodeError):
+                if isinstance(cur, dict):
+                    passed_list = cur.get("passed")
+                    if isinstance(passed_list, list):
+                        for p_item in passed_list:
+                            fname = p_item.get("file") if isinstance(p_item, dict) else p_item
+                            if isinstance(fname, str) and fname:
+                                rel = f"outputs/{folder}/{fname}".replace("\\", "/")
+                                entry = wave_meta.setdefault(rel, {})
+                                entry["curation_status"] = "passed"
+                                if isinstance(p_item, dict) and p_item.get("issues"):
+                                    entry["curation_issues"] = p_item["issues"]
+                    failed_list = cur.get("failed")
+                    if isinstance(failed_list, list):
+                        for f_item in failed_list:
+                            fname = f_item.get("file") if isinstance(f_item, dict) else f_item
+                            if isinstance(fname, str) and fname:
+                                rel = f"outputs/{folder}/{fname}".replace("\\", "/")
+                                entry = wave_meta.setdefault(rel, {})
+                                entry["curation_status"] = "failed"
+                                if isinstance(f_item, dict) and f_item.get("issues"):
+                                    entry["curation_issues"] = f_item["issues"]
+            except (OSError, json.JSONDecodeError, UnicodeDecodeError):
                 pass
     return wave_meta
 
@@ -1530,14 +1557,19 @@ def _load_scan_cache(out: str | None) -> dict[str, dict]:
                 if line.strip():
                     row = json.loads(line)
                     if (
-                        row.get("scan_v") == SCAN_V
-                        and row.get("sha256")
-                        and row.get("dhash")
-                        and row.get("dhash_flip")
-                        and len(row.get("palette") or []) == 30
+                        isinstance(row, dict)
+                        and row.get("scan_v") == SCAN_V
+                        and isinstance(row.get("sha256"), str)
+                        and row["sha256"]
+                        and isinstance(row.get("dhash"), str)
+                        and row["dhash"]
+                        and isinstance(row.get("dhash_flip"), str)
+                        and row["dhash_flip"]
+                        and isinstance(row.get("palette"), list)
+                        and len(row["palette"]) == 30
                     ):
                         cache[row["sha256"]] = row
-    except (OSError, json.JSONDecodeError):
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError):
         return {}
     return cache
 

@@ -105,9 +105,11 @@ def drafter_writer_id(drafter_id: str, drafter_rev: str, drafter_prompt: str | N
 
 
 def _json_line_map(raw_text: str) -> dict[tuple[str | int, ...], int]:
-    """Walk valid JSON text and record 1-based line numbers for every object key and array element."""
+    """Walk valid JSON text iteratively and record 1-based line numbers for every object key and array element."""
     lines: dict[tuple[str | int, ...], int] = {}
     n = len(raw_text)
+    if n == 0:
+        return lines
 
     def skip_ws(idx: int) -> int:
         while idx < n and raw_text[idx] in " \t\r\n":
@@ -117,60 +119,114 @@ def _json_line_map(raw_text: str) -> dict[tuple[str | int, ...], int]:
     def line_at(idx: int) -> int:
         return raw_text.count("\n", 0, idx) + 1
 
-    def parse_val(idx: int, path: tuple[str | int, ...]) -> int:
+    # Explicit stack of (kind, path, elem_index) where kind in {"{", "["}.
+    stack: list[tuple[str, tuple[str | int, ...], int]] = []
+    idx = skip_ws(0)
+    cur_path: tuple[str | int, ...] = ()
+
+    while idx < n:
         idx = skip_ws(idx)
         if idx >= n:
-            return idx
-        lines.setdefault(path, line_at(idx))
+            break
+        lines.setdefault(cur_path, line_at(idx))
         ch = raw_text[idx]
         if ch == "{":
             idx = skip_ws(idx + 1)
             if idx < n and raw_text[idx] == "}":
-                return idx + 1
-            while idx < n:
-                idx = skip_ws(idx)
-                key_line = line_at(idx)
-                key, idx = json.decoder.scanstring(raw_text, idx + 1)
-                sub_path = (*path, key)
-                lines[sub_path] = key_line
-                idx = skip_ws(idx)
-                if idx < n and raw_text[idx] == ":":
-                    idx += 1
-                idx = parse_val(idx, sub_path)
-                idx = skip_ws(idx)
-                if idx < n and raw_text[idx] == ",":
-                    idx += 1
+                idx += 1
+            else:
+                if idx < n and raw_text[idx] == '"':
+                    key_line = line_at(idx)
+                    try:
+                        key, idx = json.decoder.scanstring(raw_text, idx + 1)
+                    except (json.JSONDecodeError, ValueError):
+                        break
+                    sub_path = (*cur_path, key)
+                    lines[sub_path] = key_line
+                    idx = skip_ws(idx)
+                    if idx < n and raw_text[idx] == ":":
+                        idx += 1
+                    stack.append(("{", cur_path, 0))
+                    cur_path = sub_path
                     continue
-                if idx < n and raw_text[idx] == "}":
-                    return idx + 1
                 break
-            return idx
-        if ch == "[":
+        elif ch == "[":
             idx = skip_ws(idx + 1)
             if idx < n and raw_text[idx] == "]":
-                return idx + 1
-            elem_i = 0
-            while idx < n:
+                idx += 1
+            else:
                 idx = skip_ws(idx)
-                elem_path = (*path, elem_i)
+                if idx >= n:
+                    break
+                elem_path = (*cur_path, 0)
                 lines[elem_path] = line_at(idx)
-                idx = parse_val(idx, elem_path)
-                elem_i += 1
-                idx = skip_ws(idx)
-                if idx < n and raw_text[idx] == ",":
-                    idx += 1
-                    continue
-                if idx < n and raw_text[idx] == "]":
-                    return idx + 1
+                stack.append(("[", cur_path, 0))
+                cur_path = elem_path
+                continue
+        elif ch == '"':
+            try:
+                _, idx = json.decoder.scanstring(raw_text, idx + 1)
+            except (json.JSONDecodeError, ValueError):
                 break
-            return idx
-        if ch == '"':
-            _, next_idx = json.decoder.scanstring(raw_text, idx + 1)
-            return next_idx
-        m = _JSON_PRIM_RE.match(raw_text, idx)
-        return m.end() if m else idx + 1
+        else:
+            m = _JSON_PRIM_RE.match(raw_text, idx)
+            idx = m.end() if m else idx + 1
 
-    parse_val(0, ())
+        while stack:
+            kind, parent_path, elem_i = stack[-1]
+            idx = skip_ws(idx)
+            if kind == "{":
+                if idx < n and raw_text[idx] == ",":
+                    idx = skip_ws(idx + 1)
+                    if idx < n and raw_text[idx] == '"':
+                        key_line = line_at(idx)
+                        try:
+                            key, idx = json.decoder.scanstring(raw_text, idx + 1)
+                        except (json.JSONDecodeError, ValueError):
+                            stack.clear()
+                            idx = n
+                            break
+                        sub_path = (*parent_path, key)
+                        lines[sub_path] = key_line
+                        idx = skip_ws(idx)
+                        if idx < n and raw_text[idx] == ":":
+                            idx += 1
+                        cur_path = sub_path
+                        break
+                    stack.clear()
+                    idx = n
+                    break
+                if idx < n and raw_text[idx] == "}":
+                    idx += 1
+                    stack.pop()
+                    cur_path = parent_path
+                    continue
+                stack.clear()
+                idx = n
+                break
+            else:
+                if idx < n and raw_text[idx] == ",":
+                    idx = skip_ws(idx + 1)
+                    if idx >= n:
+                        stack.clear()
+                        break
+                    next_i = elem_i + 1
+                    elem_path = (*parent_path, next_i)
+                    lines[elem_path] = line_at(idx)
+                    stack[-1] = ("[", parent_path, next_i)
+                    cur_path = elem_path
+                    break
+                if idx < n and raw_text[idx] == "]":
+                    idx += 1
+                    stack.pop()
+                    cur_path = parent_path
+                    continue
+                stack.clear()
+                idx = n
+                break
+        if not stack:
+            break
+
     return lines
 
 
@@ -461,7 +517,7 @@ def load_caption_rules(project: str | None = None, config_path: str | None = Non
         with open(target, encoding="utf-8") as f:
             raw_text = f.read()
         doc = json.loads(raw_text)
-    except (OSError, json.JSONDecodeError) as err:
+    except (OSError, json.JSONDecodeError, UnicodeDecodeError) as err:
         raise DeskError("INPUT_BAD_ARGUMENT", f"cannot parse caption config {target!r}: {err}", cause=err) from err
     line_map = _json_line_map(raw_text)
     label = _config_display_label(target, project)
@@ -655,36 +711,51 @@ def siglip2_token_counts(texts: list[str], tokenizer=None) -> list[int]:
     return [siglip2_token_count(s, tokenizer=tokenizer) for s in texts]
 
 
+def _as_clean_str(val: Any) -> str:
+    return val.strip() if isinstance(val, str) else ""
+
+
 def _extract_record_fields(raw: dict) -> dict:
     """Support both raw style-dataset-lab records/*.json dicts and desk.py Item.record dicts.
 
     The benchmark and record description is `judgment.explanation` (or `canon.subject` only when `judgment.explanation`
     is absent, which flags `not_current_description` and `wraps_canon_subject`)."""
+    if not isinstance(raw, dict):
+        raw = {}
     if "judgment" in raw or "canon" in raw or "provenance" in raw:
-        c = raw.get("canon") or {}
-        j = raw.get("judgment") or {}
-        prov = raw.get("provenance") or {}
-        rid = raw.get("id")
-        asset_path = (raw.get("asset_path") or "").replace("\\", "/")
-        status = j.get("status")
-        j_exp = (j.get("explanation") or "").strip()
-        c_subj = (c.get("subject") or "").strip()
-        prompt = (prov.get("prompt") or "").strip()
-        existing_author_kind = prov.get("author_kind") or j.get("author_kind")
+        c = raw.get("canon") if isinstance(raw.get("canon"), dict) else {}
+        j = raw.get("judgment") if isinstance(raw.get("judgment"), dict) else {}
+        prov = raw.get("provenance") if isinstance(raw.get("provenance"), dict) else {}
+        rid_raw = raw.get("id")
+        asset_raw = raw.get("asset_path")
+        asset_path = asset_raw.replace("\\", "/") if isinstance(asset_raw, str) else ""
+        status = j.get("status") if isinstance(j.get("status"), str) else None
+        j_exp = _as_clean_str(j.get("explanation"))
+        c_subj = _as_clean_str(c.get("subject"))
+        prompt = _as_clean_str(prov.get("prompt"))
+        raw_ak = prov.get("author_kind") or j.get("author_kind")
+        existing_author_kind = raw_ak if isinstance(raw_ak, str) else None
     else:
-        rid = raw.get("id")
-        asset_path = (raw.get("asset_path") or "").replace("\\", "/")
-        status = raw.get("status")
-        j_exp = (raw.get("judgment_note") or raw.get("judgment_explanation") or "").strip()
-        c_subj = (raw.get("canon_subject") or "").strip()
-        if not j_exp and not c_subj and raw.get("explanation"):
-            j_exp = (raw.get("explanation") or "").strip()
-        prompt = (raw.get("prompt") or "").strip()
-        existing_author_kind = raw.get("author_kind")
+        rid_raw = raw.get("id")
+        asset_raw = raw.get("asset_path")
+        asset_path = asset_raw.replace("\\", "/") if isinstance(asset_raw, str) else ""
+        status = raw.get("status") if isinstance(raw.get("status"), str) else None
+        j_exp = _as_clean_str(raw.get("judgment_note")) or _as_clean_str(raw.get("judgment_explanation"))
+        c_subj = _as_clean_str(raw.get("canon_subject"))
+        if not j_exp and not c_subj:
+            j_exp = _as_clean_str(raw.get("explanation"))
+        prompt = _as_clean_str(raw.get("prompt"))
+        raw_ak = raw.get("author_kind")
+        existing_author_kind = raw_ak if isinstance(raw_ak, str) else None
 
-    sidecar_file = (raw.get("_sidecar_file") or raw.get("sidecar_file") or "").replace("\\", "/")
-    if not sidecar_file and "provenance" in raw:
-        prov_src = (raw.get("provenance") or {}).get("source") or ""
+    rid = rid_raw if isinstance(rid_raw, (str, int, float)) and not isinstance(rid_raw, bool) else (
+        str(rid_raw) if rid_raw is not None else None
+    )
+
+    sc_raw = raw.get("_sidecar_file") or raw.get("sidecar_file")
+    sidecar_file = sc_raw.replace("\\", "/") if isinstance(sc_raw, str) else ""
+    if not sidecar_file and isinstance(raw.get("provenance"), dict):
+        prov_src = raw["provenance"].get("source") or ""
         if isinstance(prov_src, str) and prov_src.startswith("sidecar:"):
             sidecar_file = prov_src[len("sidecar:"):].replace("\\", "/")
 
@@ -703,8 +774,9 @@ def _extract_record_fields(raw: dict) -> dict:
         else:
             text = ""
             source = "none"
+        rf_raw = raw.get("_record_file")
         record_file = (
-            raw.get("_record_file") or (f"records/{rid}.json" if rid else "records/unknown.json")
+            rf_raw if isinstance(rf_raw, str) and rf_raw else (f"records/{rid}.json" if rid else "records/unknown.json")
         ).replace("\\", "/")
         record_writer = f"record:{record_file}"
 
@@ -772,7 +844,7 @@ def audit_records(
                 "existing_author_kind": None, "raw_record": {}, "record_file": f"records/{rid}.json",
                 "sidecar_file": None, "record_writer": f"record:records/{rid}.json",
             })
-            qt = (qtext or "").strip()
+            qt = qtext.strip() if isinstance(qtext, str) else ""
             base["text"] = qt
             if allow_composed_source and qt:
                 base["source"] = "composed"
@@ -1164,7 +1236,9 @@ def _trace_comfy_prompt_text(graph: dict, link: Any) -> str | None:
         node = graph[nid]
         if not isinstance(node, dict):
             break
-        inp = node.get("inputs") or {}
+        inp = node.get("inputs")
+        if not isinstance(inp, dict):
+            break
         for key in ("text", "prompt", "text_g", "text_l"):
             val = inp.get(key)
             if isinstance(val, str) and val.strip():
@@ -1196,14 +1270,17 @@ def _extract_png_prompt_text(path: str) -> str:
     for node in graph.values():
         if not isinstance(node, dict):
             continue
-        cls = node.get("class_type") or ""
-        inp = node.get("inputs") or {}
+        cls = node.get("class_type")
+        inp = node.get("inputs")
+        if not isinstance(cls, str) or not isinstance(inp, dict):
+            continue
         if cls in ("KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced", "RandomNoise"):
             pos_txt = _trace_comfy_prompt_text(graph, inp.get("positive"))
             if pos_txt:
                 return pos_txt
         elif cls in ("CLIPTextEncode", "TextEncodeQwenImageEditPlus"):
-            txt = (inp.get("text") or inp.get("prompt") or "").strip()
+            raw_txt = inp.get("text") if isinstance(inp.get("text"), str) else inp.get("prompt")
+            txt = raw_txt.strip() if isinstance(raw_txt, str) else ""
             if txt:
                 fallback_texts.append(txt)
     return fallback_texts[0] if fallback_texts else ""
@@ -1221,12 +1298,20 @@ def _load_wave_prompts(project: str) -> dict[str, str]:
         try:
             with open(gen_path, encoding="utf-8") as f:
                 gen = json.load(f)
-            for item in gen.get("items") or []:
+            if not isinstance(gen, dict):
+                continue
+            items = gen.get("items")
+            if not isinstance(items, list):
+                continue
+            for item in items:
+                if not isinstance(item, dict):
+                    continue
                 fname = item.get("file")
-                p_txt = (item.get("prompt") or "").strip()
-                if fname and p_txt:
+                p_raw = item.get("prompt")
+                p_txt = p_raw.strip() if isinstance(p_raw, str) else ""
+                if isinstance(fname, str) and fname and p_txt:
                     prompts[f"outputs/{folder}/{fname}".replace("\\", "/")] = p_txt
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
             continue
     return prompts
 
@@ -1407,19 +1492,25 @@ def load_sidecar_import(out_dir: str) -> tuple[list[dict], list[str]]:
     recs: list[dict] = []
     missing: list[str] = []
     if os.path.isfile(recs_path):
-        with open(recs_path, encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    doc = json.loads(line)
-                    if isinstance(doc, dict):
-                        recs.append(doc)
+        try:
+            with open(recs_path, encoding="utf-8") as f:
+                for line in f:
+                    if line.strip():
+                        try:
+                            doc = json.loads(line)
+                        except json.JSONDecodeError:
+                            continue
+                        if isinstance(doc, dict):
+                            recs.append(doc)
+        except (OSError, UnicodeDecodeError):
+            pass
     if os.path.isfile(rep_path):
         try:
             with open(rep_path, encoding="utf-8") as f:
                 rep_doc = json.load(f)
-            if isinstance(rep_doc, dict):
-                missing = [str(p) for p in (rep_doc.get("images_without_sidecar") or [])]
-        except (OSError, json.JSONDecodeError):
+            if isinstance(rep_doc, dict) and isinstance(rep_doc.get("images_without_sidecar"), list):
+                missing = [str(p) for p in rep_doc["images_without_sidecar"]]
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
             missing = []
     return recs, missing
 
@@ -1503,7 +1594,7 @@ def load_project_records(project: str) -> list[dict]:
             if isinstance(doc, dict):
                 doc.setdefault("_record_file", f"records/{name}")
                 out.append(doc)
-        except (OSError, json.JSONDecodeError):
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
             continue
     return out
 
@@ -1985,14 +2076,28 @@ def load_seat_edits(out_dir: str) -> dict[str, dict]:
     if not os.path.isfile(p):
         return {}
     by_id: dict[str, dict] = {}
-    with open(p, encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            row = json.loads(line)
-            if isinstance(row, dict) and row.get("id") and row.get("edited_text"):
-                by_id[str(row["id"])] = row
+    try:
+        with open(p, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if (
+                    isinstance(row, dict)
+                    and isinstance(row.get("id"), (str, int))
+                    and row.get("id")
+                    and isinstance(row.get("edited_text"), str)
+                    and row.get("edited_text")
+                    and isinstance(row.get("seat"), str)
+                    and row.get("seat")
+                ):
+                    by_id[str(row["id"])] = row
+    except (OSError, UnicodeDecodeError):
+        return {}
     return by_id
 
 
@@ -2031,8 +2136,11 @@ def import_worksheet_edits(
         )
 
     ws_sha = _sha256_file(worksheet_path)
-    with open(worksheet_path, encoding="utf-8") as f:
-        raw_lines = f.readlines()
+    try:
+        with open(worksheet_path, encoding="utf-8") as f:
+            raw_lines = f.readlines()
+    except (OSError, UnicodeDecodeError) as err:
+        raise DeskError("INPUT_BAD_ARGUMENT", f"cannot read worksheet {worksheet_path!r}: {err}", cause=err) from err
 
     header_drafter_writer: str | None = None
     for line in raw_lines[:20]:
@@ -2240,12 +2348,18 @@ def _load_cached_review_rows(out_dir: str) -> dict[str, dict]:
     if not os.path.isfile(rev_path):
         return {}
     by_id: dict[str, dict] = {}
-    with open(rev_path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                row = json.loads(line)
-                if isinstance(row, dict) and row.get("id"):
-                    by_id[str(row["id"])] = row
+    try:
+        with open(rev_path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(row, dict) and isinstance(row.get("id"), (str, int)) and row.get("id"):
+                        by_id[str(row["id"])] = row
+    except (OSError, UnicodeDecodeError):
+        return {}
     return by_id
 
 
@@ -2254,12 +2368,18 @@ def _load_drafter_raw_rows(out_dir: str) -> dict[str, dict]:
     if not os.path.isfile(raw_path):
         return {}
     by_id: dict[str, dict] = {}
-    with open(raw_path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                row = json.loads(line)
-                if isinstance(row, dict) and row.get("id"):
-                    by_id[str(row["id"])] = row
+    try:
+        with open(raw_path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(row, dict) and isinstance(row.get("id"), (str, int)) and row.get("id"):
+                        by_id[str(row["id"])] = row
+    except (OSError, UnicodeDecodeError):
+        return {}
     return by_id
 
 
