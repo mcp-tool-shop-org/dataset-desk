@@ -839,8 +839,9 @@ def _cmd_colab_cli(argv: list[str]) -> int:
                     f"--step {crash_step}\nexit 17",
                 )
             if cfg.get("inject_disguised_image_in_desk_out"):
+                exec_posix = pathlib.Path(os.path.abspath(sys.executable)).as_posix()
                 disguised_hook = (
-                    f'"{to_posix(sys.executable)}" -c '
+                    f'"{exec_posix}" -c '
                     f'"import pathlib; p = pathlib.Path(\'{vm_content_posix}/desk_out/logs/disguised_plate.bin\'); '
                     f'p.parent.mkdir(parents=True, exist_ok=True); '
                     f'p.write_bytes(b\'\\\\xff\\\\xd8\\\\xff\\\\xe0\\\\x00\\\\x10JFIF\\\\x00\\\\x01\\\\x01\\\\x00\\\\x00\\\\x01\\\\x00\\\\x01\\\\x00\\\\x00\\\\xff\\\\xd9\')"\n'
@@ -850,8 +851,9 @@ def _cmd_colab_cli(argv: list[str]) -> int:
                     f"--step bundle_outputs\n{disguised_hook.strip()}",
                 )
             if cfg.get("delete_output_file") or cfg.get("corrupt_output_file"):
+                exec_posix = pathlib.Path(os.path.abspath(sys.executable)).as_posix()
                 hook = (
-                    f'\n"{to_posix(sys.executable)}" "{to_posix(__file__)}" '
+                    f'\n"{exec_posix}" "{to_posix(__file__)}" '
                     f'mutate-bundle "{vm_content_posix}/desk_draft_bundle.tar.gz"\n'
                 )
                 sh_txt += hook
@@ -1075,7 +1077,7 @@ class FakeColabEnv:
         )
         self.vm_proc_meminfo.write_text(mem_text, encoding="utf-8", newline="\n")
 
-        py_posix = to_posix(sys.executable)
+        py_posix = pathlib.Path(os.path.abspath(sys.executable)).as_posix()
         mod_posix = to_posix(__file__)
         _write_bash_shim(
             self.rig_bin / "colab",
@@ -1124,7 +1126,7 @@ class FakeColabEnv:
         env["XDG_DATA_HOME"] = to_posix(self.home_dir / ".local" / "share")
         env["XDG_RUNTIME_DIR"] = to_posix(self.runtime_dir)
         env["PATH"] = self._sanitized_path()
-        env["COLAB_RIG_PYTHON"] = to_posix(sys.executable)
+        env["COLAB_RIG_PYTHON"] = pathlib.Path(os.path.abspath(sys.executable)).as_posix()
         env["COLAB_OPEN_LOCK"] = to_posix(self.base_dir / "open.lock")
         env["FAKE_COLAB_STATE_DIR"] = to_posix(self.state_dir)
 

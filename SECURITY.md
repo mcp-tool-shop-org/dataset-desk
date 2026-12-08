@@ -4,16 +4,17 @@
 
 | Version | Supported |
 |---------|-----------|
-| 0.1.x   | Yes       |
-| < 0.1   | No        |
+| 0.3.x   | Yes       |
+| < 0.3   | No        |
 
-dataset-desk is a prototype (0.x). Fixes land on the newest 0.1 release.
+dataset-desk is a prototype (0.x). Fixes land on the newest 0.3 release.
 
 ## Reporting a Vulnerability
 
 Email: **64996768+mcp-tool-shop@users.noreply.github.com**
 
-Or use GitHub's private vulnerability reporting on this repository (Security → Report a vulnerability).
+Or use GitHub's private vulnerability reporting on this repository:
+[Report a vulnerability](https://github.com/mcp-tool-shop-org/dataset-desk/security/advisories/new).
 
 Include:
 - a description of the vulnerability;
@@ -27,7 +28,7 @@ Include:
 |--------|--------|
 | Acknowledge report | 48 hours |
 | Assess severity | 7 days |
-| Release fix | 30 days |
+| Release fix / coordinated disclosure | 30 days target (90 days max SLA) |
 
 ## Scope
 

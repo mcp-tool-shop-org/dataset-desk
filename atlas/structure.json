@@ -9,16 +9,24 @@
       "externals": 0,
       "files": [
         {
-          "hash": "e60b078f45f1b9dad77bc9a71ed7cf987e888cbf383c2ffece36b9a7b4153a7c",
+          "hash": "2ce9ceba6aa724cb8d43a59e8b0d8c83d17715fda1fde43889a48fb02e9c2052",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "cd7e6bae451d3981ff375d55ede29e409e09c1b8b503ec3fe6ab12b94af86d13",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "cf1ad38464c54f14127d46750a5763f224b286cac09ac46aafc8ebbcd993f3ff",
+          "hash": "8c5feedd10cee28b64c6af3210987c6b19bdf473481742e7e899a1d81448aac3",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "a999a1859fbf70c8e2ca2262eefd1ab3c365ae794b079de8950d7de6a2d639fb",
+          "hash": "0c04257106f373d63e37bf0cf6fe76730e8a741c43f671f3d3e64063fb96012d",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "88a77b987287eab4c1b6b382baad0d1d582c8a56d2176d81e2adc8c054e27ab7",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -376,59 +384,29 @@
           ],
           "failurePaths": [
             {
+              "in": "_json_line_map",
+              "kind": "except",
+              "line": 142
+            },
+            {
+              "in": "_json_line_map",
+              "kind": "except",
+              "line": 169
+            },
+            {
+              "in": "_json_line_map",
+              "kind": "except",
+              "line": 185
+            },
+            {
               "in": "_config_display_label",
               "kind": "except",
-              "line": 285
+              "line": 341
             },
             {
               "in": "_as_str_tuple",
               "kind": "raise",
-              "line": 294
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 305
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 310
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 315
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 328
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 337
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 343
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 349
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 354
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "except",
-              "line": 360
+              "line": 350
             },
             {
               "in": "_build_caption_rules",
@@ -438,7 +416,12 @@
             {
               "in": "_build_caption_rules",
               "kind": "raise",
-              "line": 378
+              "line": 366
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 371
             },
             {
               "in": "_build_caption_rules",
@@ -448,12 +431,7 @@
             {
               "in": "_build_caption_rules",
               "kind": "raise",
-              "line": 389
-            },
-            {
-              "in": "_build_caption_rules",
-              "kind": "raise",
-              "line": 395
+              "line": 393
             },
             {
               "in": "_build_caption_rules",
@@ -463,120 +441,215 @@
             {
               "in": "_build_caption_rules",
               "kind": "raise",
-              "line": 403
+              "line": 405
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 410
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "except",
+              "line": 416
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 417
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 434
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 440
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 445
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 451
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 455
+            },
+            {
+              "in": "_build_caption_rules",
+              "kind": "raise",
+              "line": 459
             },
             {
               "in": "load_caption_rules",
               "kind": "raise",
-              "line": 453
+              "line": 509
             },
             {
               "in": "load_caption_rules",
               "kind": "except",
-              "line": 464
+              "line": 520
             },
             {
               "in": "load_caption_rules",
               "kind": "raise",
-              "line": 465
+              "line": 521
             },
             {
               "in": "coerce_caption_rules",
               "kind": "raise",
-              "line": 482
+              "line": 538
             },
             {
               "in": "link_target",
               "kind": "except",
-              "line": 587
+              "line": 643
             },
             {
               "in": "_extract_png_prompt_text",
               "kind": "except",
-              "line": 1185
+              "line": 1259
             },
             {
               "in": "_extract_png_prompt_text",
               "kind": "except",
-              "line": 1191
+              "line": 1265
             },
             {
               "in": "_load_wave_prompts",
               "kind": "except",
-              "line": 1229
+              "line": 1314
             },
             {
               "in": "scan_sidecar_project",
               "kind": "raise",
-              "line": 1246
+              "line": 1331
             },
             {
               "in": "load_sidecar_import",
               "kind": "except",
-              "line": 1422
+              "line": 1501
+            },
+            {
+              "in": "load_sidecar_import",
+              "kind": "except",
+              "line": 1505
+            },
+            {
+              "in": "load_sidecar_import",
+              "kind": "except",
+              "line": 1513
             },
             {
               "in": "load_project_records",
               "kind": "except",
-              "line": 1506
+              "line": 1597
             },
             {
               "in": "_ensure_out_outside_project",
               "kind": "except",
-              "line": 1965
+              "line": 2056
             },
             {
               "in": "_ensure_out_outside_project",
               "kind": "raise",
-              "line": 1968
+              "line": 2059
+            },
+            {
+              "in": "load_seat_edits",
+              "kind": "except",
+              "line": 2087
+            },
+            {
+              "in": "load_seat_edits",
+              "kind": "except",
+              "line": 2099
             },
             {
               "in": "import_worksheet_edits",
               "kind": "raise",
-              "line": 2019
+              "line": 2124
             },
             {
               "in": "import_worksheet_edits",
               "kind": "raise",
-              "line": 2022
+              "line": 2127
+            },
+            {
+              "in": "import_worksheet_edits",
+              "kind": "except",
+              "line": 2142
             },
             {
               "in": "import_worksheet_edits",
               "kind": "raise",
-              "line": 2093
+              "line": 2143
             },
             {
               "in": "import_worksheet_edits",
               "kind": "raise",
-              "line": 2098
+              "line": 2201
+            },
+            {
+              "in": "import_worksheet_edits",
+              "kind": "raise",
+              "line": 2206
+            },
+            {
+              "in": "_load_cached_review_rows",
+              "kind": "except",
+              "line": 2357
+            },
+            {
+              "in": "_load_cached_review_rows",
+              "kind": "except",
+              "line": 2361
+            },
+            {
+              "in": "_load_drafter_raw_rows",
+              "kind": "except",
+              "line": 2377
+            },
+            {
+              "in": "_load_drafter_raw_rows",
+              "kind": "except",
+              "line": 2381
             },
             {
               "in": "compose_captions",
               "kind": "raise",
-              "line": 2305
+              "line": 2425
             },
             {
               "in": "compose_captions",
               "kind": "raise",
-              "line": 2333
+              "line": 2453
             },
             {
               "in": "compose_captions",
               "kind": "raise",
-              "line": 2350
+              "line": 2470
             },
             {
               "in": "compose_captions",
               "kind": "raise",
-              "line": 2354
+              "line": 2474
             },
             {
               "in": "compose_captions",
               "kind": "raise",
-              "line": 2356
+              "line": 2476
             }
           ],
-          "hash": "fb2595fa5dd8b677cd95e64e11c77b675c4985c99df6eec1c030bc97118de792",
+          "hash": "971755bd650e5bbf882c8e07433d429f28a6e62c5af92ea5a6bf87f43dcfa869",
           "importOrder": [
             "dataset_desk/errors.py",
             "dataset_desk/__init__.py",
@@ -925,290 +998,290 @@
             {
               "in": "_png_prompt_meta",
               "kind": "except",
-              "line": 1238
+              "line": 1240
             },
             {
               "in": "_scan_worker_one",
               "kind": "except",
-              "line": 1305
+              "line": 1313
             },
             {
               "in": "load_records",
               "kind": "except",
-              "line": 1420
+              "line": 1428
             },
             {
               "in": "load_wave_metadata",
               "kind": "except",
-              "line": 1492
+              "line": 1514
             },
             {
               "in": "load_wave_metadata",
               "kind": "except",
-              "line": 1515
+              "line": 1542
             },
             {
               "in": "_load_scan_cache",
               "kind": "except",
-              "line": 1540
+              "line": 1572
             },
             {
               "in": "scan",
               "kind": "raise",
-              "line": 1690
+              "line": 1722
             },
             {
               "in": "scan",
               "kind": "except",
-              "line": 1701
+              "line": 1733
             },
             {
               "in": "scan",
               "kind": "raise",
-              "line": 1703
+              "line": 1735
             },
             {
               "in": "load_cache",
               "kind": "except",
-              "line": 1842
+              "line": 1874
             },
             {
               "in": "load_cache",
               "kind": "raise",
-              "line": 1844
+              "line": 1876
             },
             {
               "in": "index",
               "kind": "except",
-              "line": 1935
+              "line": 1967
             },
             {
               "in": "_resolve_sibling_image_vecs",
               "kind": "except",
-              "line": 2504
+              "line": 2536
             },
             {
               "in": "_resolve_tokenizer",
               "kind": "raise",
-              "line": 2821
+              "line": 2853
             },
             {
               "in": "_encode_token_ids",
               "kind": "except",
-              "line": 2831
+              "line": 2863
             },
             {
               "in": "_encode_token_ids",
               "kind": "except",
-              "line": 2836
+              "line": 2868
             },
             {
               "in": "chunk_text",
               "kind": "except",
-              "line": 2897
+              "line": 2929
             },
             {
               "in": "_check_not_private_path",
               "kind": "raise",
-              "line": 2940
+              "line": 2972
             },
             {
               "in": "_check_out_not_inside",
               "kind": "except",
-              "line": 2946
+              "line": 2978
             },
             {
               "in": "_check_out_not_inside",
               "kind": "raise",
-              "line": 2949
+              "line": 2981
             },
             {
               "in": "scan_text_source",
               "kind": "raise",
-              "line": 2957
+              "line": 2989
             },
             {
               "in": "scan_text_source",
               "kind": "except",
-              "line": 2971
+              "line": 3003
             },
             {
               "in": "scan_text_source",
               "kind": "raise",
-              "line": 2974
+              "line": 3006
             },
             {
               "in": "_read_run_outcome",
               "kind": "except",
-              "line": 2997
+              "line": 3029
             },
             {
               "in": "scan_rnd_data",
               "kind": "raise",
-              "line": 3015
-            },
-            {
-              "in": "scan_rnd_data",
-              "kind": "except",
-              "line": 3032
-            },
-            {
-              "in": "scan_rnd_data",
-              "kind": "raise",
-              "line": 3033
-            },
-            {
-              "in": "scan_rnd_data",
-              "kind": "raise",
-              "line": 3040
-            },
-            {
-              "in": "scan_rnd_data",
-              "kind": "raise",
-              "line": 3051
-            },
-            {
-              "in": "scan_rnd_data",
-              "kind": "raise",
-              "line": 3056
-            },
-            {
-              "in": "scan_rnd_data",
-              "kind": "raise",
-              "line": 3063
+              "line": 3047
             },
             {
               "in": "scan_rnd_data",
               "kind": "except",
-              "line": 3071
+              "line": 3064
             },
             {
               "in": "scan_rnd_data",
               "kind": "raise",
-              "line": 3074
+              "line": 3065
             },
             {
               "in": "scan_rnd_data",
               "kind": "raise",
-              "line": 3079
+              "line": 3072
+            },
+            {
+              "in": "scan_rnd_data",
+              "kind": "raise",
+              "line": 3083
+            },
+            {
+              "in": "scan_rnd_data",
+              "kind": "raise",
+              "line": 3088
+            },
+            {
+              "in": "scan_rnd_data",
+              "kind": "raise",
+              "line": 3095
+            },
+            {
+              "in": "scan_rnd_data",
+              "kind": "except",
+              "line": 3103
+            },
+            {
+              "in": "scan_rnd_data",
+              "kind": "raise",
+              "line": 3106
+            },
+            {
+              "in": "scan_rnd_data",
+              "kind": "raise",
+              "line": 3111
             },
             {
               "in": "load_text_cache",
               "kind": "raise",
-              "line": 3170
+              "line": 3202
             },
             {
               "in": "load_text_cache",
               "kind": "except",
-              "line": 3180
+              "line": 3212
             },
             {
               "in": "load_text_cache",
               "kind": "raise",
-              "line": 3181
+              "line": 3213
             },
             {
               "in": "text_index",
               "kind": "raise",
-              "line": 3207
+              "line": 3239
             },
             {
               "in": "text_index",
               "kind": "except",
-              "line": 3257
+              "line": 3289
             },
             {
               "in": "text_dupes",
               "kind": "raise",
-              "line": 3340
+              "line": 3372
             },
             {
               "in": "_token_counter",
               "kind": "except",
-              "line": 3536
+              "line": 3568
             },
             {
               "in": "_token_counter",
               "kind": "raise",
-              "line": 3537
+              "line": 3569
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3652
+              "line": 3684
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3655
+              "line": 3687
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3659
+              "line": 3691
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3665
+              "line": 3697
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3667
+              "line": 3699
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3749
+              "line": 3781
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3752
+              "line": 3784
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3758
+              "line": 3790
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 4013
+              "line": 4045
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 4016
+              "line": 4048
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 4040
+              "line": 4072
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 4097
+              "line": 4129
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 4100
+              "line": 4132
             },
             {
               "in": "run",
               "kind": "except",
-              "line": 4103
+              "line": 4135
             },
             {
               "in": "run",
               "kind": "raise",
-              "line": 4105
+              "line": 4137
             }
           ],
-          "hash": "51db22a992035e42a178a1f77c93c3f80e2fbf06d3299d2be4bef400cd9c7424",
+          "hash": "856625b446a5cc85b350902d9269077c763c1f38233a44b3db94e28081402244",
           "importsFiles": [
             "dataset_desk/__init__.py",
             "dataset_desk/backends.py",
@@ -3861,7 +3934,7 @@
             {
               "calls": [
                 {
-                  "line": 1844,
+                  "line": 1876,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4101,7 +4174,7 @@
             {
               "calls": [
                 {
-                  "line": 2400,
+                  "line": 2432,
                   "name": "normalize_text",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4116,7 +4189,7 @@
             {
               "calls": [
                 {
-                  "line": 2452,
+                  "line": 2484,
                   "name": "link_target",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4140,7 +4213,7 @@
                   "via": "_resolve_project_pool_tag"
                 },
                 {
-                  "line": 1844,
+                  "line": 1876,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4381,14 +4454,14 @@
             {
               "calls": [
                 {
-                  "line": 2815,
+                  "line": 2847,
                   "name": "_extract_model_tokenizer",
                   "target": {
                     "file": "dataset_desk/__init__.py"
                   }
                 },
                 {
-                  "line": 2821,
+                  "line": 2853,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4403,7 +4476,7 @@
             {
               "calls": [
                 {
-                  "line": 2815,
+                  "line": 2847,
                   "name": "_extract_model_tokenizer",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4411,7 +4484,7 @@
                   "via": "_resolve_tokenizer"
                 },
                 {
-                  "line": 2821,
+                  "line": 2853,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4427,12 +4500,12 @@
             {
               "calls": [
                 {
-                  "line": 2930,
+                  "line": 2962,
                   "name": "texts",
                   "target": null
                 },
                 {
-                  "line": 2933,
+                  "line": 2965,
                   "name": "unit_rows",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4448,7 +4521,7 @@
               "calls": [
                 {
                   "branch": "\"rnd-data-private\" in parts or \"blobs\" in parts",
-                  "line": 2940,
+                  "line": 2972,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4464,7 +4537,7 @@
               "calls": [
                 {
                   "branch": "inside",
-                  "line": 2949,
+                  "line": 2981,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4480,7 +4553,7 @@
               "calls": [
                 {
                   "branch": "\"rnd-data-private\" in parts or \"blobs\" in parts",
-                  "line": 2940,
+                  "line": 2972,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4489,7 +4562,7 @@
                 },
                 {
                   "branch": "not os.path.isdir(src_abs)",
-                  "line": 2957,
+                  "line": 2989,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4497,7 +4570,7 @@
                 },
                 {
                   "branch": "not in_root",
-                  "line": 2974,
+                  "line": 3006,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4513,7 +4586,7 @@
               "calls": [
                 {
                   "branch": "\"rnd-data-private\" in parts or \"blobs\" in parts",
-                  "line": 2940,
+                  "line": 2972,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4522,14 +4595,14 @@
                 },
                 {
                   "branch": "not os.path.isdir(runs_dir)",
-                  "line": 3015,
+                  "line": 3047,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
                   }
                 },
                 {
-                  "line": 3033,
+                  "line": 3065,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4537,7 +4610,7 @@
                 },
                 {
                   "branch": "\"rnd-data-private\" in str(manifest.get(\"source\") or \"\").low…",
-                  "line": 3040,
+                  "line": 3072,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4545,7 +4618,7 @@
                 },
                 {
                   "branch": "\"rnd-data-private\" in store.lower() or \"private\" in store.l…",
-                  "line": 3051,
+                  "line": 3083,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4553,7 +4626,7 @@
                 },
                 {
                   "branch": "os.path.isabs(raw_loc) or os.path.isabs(loc) or \"..\" in loc…",
-                  "line": 3056,
+                  "line": 3088,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4561,7 +4634,7 @@
                 },
                 {
                   "branch": "not loc.startswith(\"runs/\")",
-                  "line": 3063,
+                  "line": 3095,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4569,7 +4642,7 @@
                 },
                 {
                   "branch": "not in_runs",
-                  "line": 3074,
+                  "line": 3106,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4577,7 +4650,7 @@
                 },
                 {
                   "branch": "not os.path.isfile(real)",
-                  "line": 3079,
+                  "line": 3111,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4593,14 +4666,14 @@
               "calls": [
                 {
                   "branch": "not os.path.isfile(sym_path)",
-                  "line": 3170,
+                  "line": 3202,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
                   }
                 },
                 {
-                  "line": 3181,
+                  "line": 3213,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4616,7 +4689,7 @@
               "calls": [
                 {
                   "branch": "bool(source) == bool(rnd_data)",
-                  "line": 3207,
+                  "line": 3239,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4624,7 +4697,7 @@
                 },
                 {
                   "branch": "inside",
-                  "line": 2949,
+                  "line": 2981,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4687,7 +4760,7 @@
                 },
                 {
                   "branch": "\"rnd-data-private\" in parts or \"blobs\" in parts",
-                  "line": 2940,
+                  "line": 2972,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4696,7 +4769,7 @@
                 },
                 {
                   "branch": "not os.path.isdir(src_abs)",
-                  "line": 2957,
+                  "line": 2989,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4705,7 +4778,7 @@
                 },
                 {
                   "branch": "not in_root",
-                  "line": 2974,
+                  "line": 3006,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4714,7 +4787,7 @@
                 },
                 {
                   "branch": "not os.path.isdir(runs_dir)",
-                  "line": 3015,
+                  "line": 3047,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4722,7 +4795,7 @@
                   "via": "scan_rnd_data"
                 },
                 {
-                  "line": 3033,
+                  "line": 3065,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4731,7 +4804,7 @@
                 },
                 {
                   "branch": "\"rnd-data-private\" in str(manifest.get(\"source\") or \"\").low…",
-                  "line": 3040,
+                  "line": 3072,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4740,7 +4813,7 @@
                 },
                 {
                   "branch": "\"rnd-data-private\" in store.lower() or \"private\" in store.l…",
-                  "line": 3051,
+                  "line": 3083,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4749,7 +4822,7 @@
                 },
                 {
                   "branch": "os.path.isabs(raw_loc) or os.path.isabs(loc) or \"..\" in loc…",
-                  "line": 3056,
+                  "line": 3088,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4758,7 +4831,7 @@
                 },
                 {
                   "branch": "not loc.startswith(\"runs/\")",
-                  "line": 3063,
+                  "line": 3095,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4767,7 +4840,7 @@
                 },
                 {
                   "branch": "not in_runs",
-                  "line": 3074,
+                  "line": 3106,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4776,7 +4849,7 @@
                 },
                 {
                   "branch": "not os.path.isfile(real)",
-                  "line": 3079,
+                  "line": 3111,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4785,7 +4858,7 @@
                 },
                 {
                   "branch": "not os.path.isfile(sym_path)",
-                  "line": 3170,
+                  "line": 3202,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4793,7 +4866,7 @@
                   "via": "load_text_cache"
                 },
                 {
-                  "line": 3181,
+                  "line": 3213,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4801,14 +4874,14 @@
                   "via": "load_text_cache"
                 },
                 {
-                  "line": 3272,
+                  "line": 3304,
                   "name": "format_eg2_prefix",
                   "target": {
                     "file": "dataset_desk/__init__.py"
                   }
                 },
                 {
-                  "line": 2815,
+                  "line": 2847,
                   "name": "_extract_model_tokenizer",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4816,7 +4889,7 @@
                   "via": "_resolve_tokenizer"
                 },
                 {
-                  "line": 2821,
+                  "line": 2853,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4834,7 +4907,7 @@
               "calls": [
                 {
                   "branch": "backend is not None and backend != calibrated",
-                  "line": 3340,
+                  "line": 3372,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4849,7 +4922,7 @@
             {
               "calls": [
                 {
-                  "line": 3517,
+                  "line": 3549,
                   "name": "resolve_backend",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4864,14 +4937,14 @@
             {
               "calls": [
                 {
-                  "line": 3535,
+                  "line": 3567,
                   "name": "load_siglip2_tokenizer",
                   "target": {
                     "file": "dataset_desk/__init__.py"
                   }
                 },
                 {
-                  "line": 3537,
+                  "line": 3569,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4886,7 +4959,7 @@
             {
               "calls": [
                 {
-                  "line": 3517,
+                  "line": 3549,
                   "name": "resolve_backend",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4894,21 +4967,21 @@
                   "via": "command_backend"
                 },
                 {
-                  "line": 3635,
+                  "line": 3667,
                   "name": "check_device",
                   "target": {
                     "file": "dataset_desk/__init__.py"
                   }
                 },
                 {
-                  "line": 3636,
+                  "line": 3668,
                   "name": "validate_embedder_options",
                   "target": {
                     "file": "dataset_desk/__init__.py"
                   }
                 },
                 {
-                  "line": 3637,
+                  "line": 3669,
                   "name": "cap_threads",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -4916,7 +4989,7 @@
                 },
                 {
                   "branch": "a.source and a.rnd_data",
-                  "line": 3652,
+                  "line": 3684,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4924,7 +4997,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\" and not src_root",
-                  "line": 3655,
+                  "line": 3687,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4932,7 +5005,7 @@
                 },
                 {
                   "branch": "a.command in text_cmds",
-                  "line": 2940,
+                  "line": 2972,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4941,7 +5014,7 @@
                 },
                 {
                   "branch": "not a.out and not src_root",
-                  "line": 3659,
+                  "line": 3691,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4949,7 +5022,7 @@
                 },
                 {
                   "branch": "a.command in text_cmds",
-                  "line": 2949,
+                  "line": 2981,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4958,7 +5031,7 @@
                 },
                 {
                   "branch": "backend == \"none\" and a.command == \"text-search\"",
-                  "line": 3665,
+                  "line": 3697,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4966,7 +5039,7 @@
                 },
                 {
                   "branch": "a.command == \"text-search\" and not a.text",
-                  "line": 3667,
+                  "line": 3699,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4983,7 +5056,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 3207,
+                  "line": 3239,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -4992,7 +5065,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 3272,
+                  "line": 3304,
                   "name": "format_eg2_prefix",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5001,7 +5074,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2815,
+                  "line": 2847,
                   "name": "_extract_model_tokenizer",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5010,7 +5083,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2821,
+                  "line": 2853,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5019,14 +5092,14 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2930,
+                  "line": 2962,
                   "name": "texts",
                   "target": null,
                   "via": "embed_file_chunks"
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2933,
+                  "line": 2965,
                   "name": "unit_rows",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5035,7 +5108,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 3277,
+                  "line": 3309,
                   "name": "format_eg2_prefix",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5044,7 +5117,7 @@
                 },
                 {
                   "branch": "a.command in text_cmds",
-                  "line": 3340,
+                  "line": 3372,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5053,14 +5126,14 @@
                 },
                 {
                   "branch": "out_inside",
-                  "line": 3752,
+                  "line": 3784,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
                   }
                 },
                 {
-                  "line": 3754,
+                  "line": 3786,
                   "name": "load_caption_rules",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5068,7 +5141,7 @@
                 },
                 {
                   "branch": "backend == \"none\" and a.command in (\"search\", \"coverage\")",
-                  "line": 3758,
+                  "line": 3790,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5076,7 +5149,7 @@
                 },
                 {
                   "branch": "a.command == \"scan\"",
-                  "line": 1591,
+                  "line": 1623,
                   "name": "scan_sidecar_project",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5093,7 +5166,7 @@
             {
               "calls": [
                 {
-                  "line": 3517,
+                  "line": 3549,
                   "name": "resolve_backend",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5101,7 +5174,7 @@
                   "via": "command_backend"
                 },
                 {
-                  "line": 3635,
+                  "line": 3667,
                   "name": "check_device",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5109,7 +5182,7 @@
                   "via": "main"
                 },
                 {
-                  "line": 3636,
+                  "line": 3668,
                   "name": "validate_embedder_options",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5117,7 +5190,7 @@
                   "via": "main"
                 },
                 {
-                  "line": 3637,
+                  "line": 3669,
                   "name": "cap_threads",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5126,7 +5199,7 @@
                 },
                 {
                   "branch": "a.source and a.rnd_data",
-                  "line": 3652,
+                  "line": 3684,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5135,7 +5208,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\" and not src_root",
-                  "line": 3655,
+                  "line": 3687,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5144,7 +5217,7 @@
                 },
                 {
                   "branch": "a.command in text_cmds",
-                  "line": 2940,
+                  "line": 2972,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5153,7 +5226,7 @@
                 },
                 {
                   "branch": "not a.out and not src_root",
-                  "line": 3659,
+                  "line": 3691,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5162,7 +5235,7 @@
                 },
                 {
                   "branch": "a.command in text_cmds",
-                  "line": 2949,
+                  "line": 2981,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5171,7 +5244,7 @@
                 },
                 {
                   "branch": "backend == \"none\" and a.command == \"text-search\"",
-                  "line": 3665,
+                  "line": 3697,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5180,7 +5253,7 @@
                 },
                 {
                   "branch": "a.command == \"text-search\" and not a.text",
-                  "line": 3667,
+                  "line": 3699,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5198,7 +5271,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 3207,
+                  "line": 3239,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5207,7 +5280,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 3272,
+                  "line": 3304,
                   "name": "format_eg2_prefix",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5216,7 +5289,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2815,
+                  "line": 2847,
                   "name": "_extract_model_tokenizer",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5225,7 +5298,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2821,
+                  "line": 2853,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5234,14 +5307,14 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2930,
+                  "line": 2962,
                   "name": "texts",
                   "target": null,
                   "via": "embed_file_chunks"
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 2933,
+                  "line": 2965,
                   "name": "unit_rows",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5250,7 +5323,7 @@
                 },
                 {
                   "branch": "a.command == \"text-index\"",
-                  "line": 3277,
+                  "line": 3309,
                   "name": "format_eg2_prefix",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5259,7 +5332,7 @@
                 },
                 {
                   "branch": "a.command in text_cmds",
-                  "line": 3340,
+                  "line": 3372,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5268,7 +5341,7 @@
                 },
                 {
                   "branch": "out_inside",
-                  "line": 3752,
+                  "line": 3784,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5276,7 +5349,7 @@
                   "via": "main"
                 },
                 {
-                  "line": 3754,
+                  "line": 3786,
                   "name": "load_caption_rules",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5285,7 +5358,7 @@
                 },
                 {
                   "branch": "backend == \"none\" and a.command in (\"search\", \"coverage\")",
-                  "line": 3758,
+                  "line": 3790,
                   "name": "DeskError",
                   "target": {
                     "file": "dataset_desk/errors.py"
@@ -5294,7 +5367,7 @@
                 },
                 {
                   "branch": "a.command == \"scan\"",
-                  "line": 1591,
+                  "line": 1623,
                   "name": "scan_sidecar_project",
                   "target": {
                     "file": "dataset_desk/__init__.py"
@@ -5369,9 +5442,91 @@
       "outsideWrites": 37,
       "role": "code",
       "testRunners": [
-        "unittest"
+        "pytest"
       ],
-      "testedBy": 7,
+      "testedBy": 8,
+      "unresolvedSites": 0
+    },
+    {
+      "dynamicReads": 0,
+      "dynamicSpawns": 0,
+      "dynamicSpawnsInTests": 0,
+      "dynamicWrites": 0,
+      "entryPoints": [],
+      "externals": 0,
+      "files": [
+        {
+          "exports": [
+            "TestOneInput",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "kind": "except",
+              "line": 13
+            },
+            {
+              "in": "_fuzz_json_line_map_and_rules",
+              "kind": "except",
+              "line": 38
+            },
+            {
+              "in": "_fuzz_json_line_map_and_rules",
+              "kind": "except",
+              "line": 42
+            },
+            {
+              "in": "_fuzz_json_line_map_and_rules",
+              "kind": "except",
+              "line": 46
+            },
+            {
+              "in": "_fuzz_gate_records_and_text",
+              "kind": "except",
+              "line": 64
+            },
+            {
+              "in": "_fuzz_gate_records_and_text",
+              "kind": "except",
+              "line": 83
+            },
+            {
+              "in": "_fuzz_worksheet_parser",
+              "kind": "except",
+              "line": 156
+            },
+            {
+              "in": "_fuzz_image_stats_and_views",
+              "kind": "raise",
+              "line": 174
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 201
+            }
+          ],
+          "hash": "8853f0c76325f0481393d2f10e33b308188677c6376d69e639ef9a5cbb6b1b37",
+          "importsFiles": [
+            "dataset_desk/__init__.py",
+            "dataset_desk/description_gate.py",
+            "dataset_desk/desk.py",
+            "dataset_desk/errors.py"
+          ],
+          "path": "fuzz/fuzz_dataset_desk.py"
+        }
+      ],
+      "globs": [
+        "fuzz/**"
+      ],
+      "importConfidence": "full",
+      "name": "fuzz",
+      "origin": "authored",
+      "role": "test",
+      "testRunners": [
+        "pytest"
+      ],
+      "testedBy": 1,
       "unresolvedSites": 0
     },
     {
@@ -5399,6 +5554,10 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "5819ef87c8eeab901ce4023a3a6dd2589305bae2dc21caebc2cfaab08dfadb92",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
@@ -5423,7 +5582,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "bb5c888962e05cd42ac8887155623c6f947a3436443aae838a1576492d4e8e84",
+          "hash": "1f62af3d7e4ea28da8612fd08cc754b4547dfbe6fbba31b10e3500be836fdf38",
           "path": "README.md"
         },
         {
@@ -5439,7 +5598,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "6e254096eec2b75d86ec6eb71fd7a62d4281fe2799dee1640b2e51e1768dbe7b",
+          "hash": "217625b619817b7b1e55ab7b511bb97d1e59000cfcdb26964e10aa9f83f779b2",
           "path": "SECURITY.md"
         },
         {
@@ -5451,11 +5610,11 @@
           "path": "codecov.yml"
         },
         {
-          "hash": "0517f0cdf0ae5994b8f3667f9c8603ff43bb9979932a038b0c08729a27e3c201",
+          "hash": "f0ab668971100efbcba373c53c67e7de81fd94b878596396e0c70dcdf0f50bbe",
           "path": "pyproject.toml"
         },
         {
-          "hash": "96088ad290bacabc20d2c11efce29634e5b12e224c42ed34b9ea1421858bc132",
+          "hash": "f1d757941b57e07f4750f74ef72dbe95db41d6ef6d04cd309db235495b3f1ee9",
           "path": "uv.lock"
         },
         {
@@ -6978,6 +7137,28 @@
           "testFramework": "unittest"
         },
         {
+          "hash": "94114383788fb9348ed0c80a3f106ad16546a9b49c31c5ca8f08b57988932241",
+          "importOrder": [
+            "tests/fakes.py",
+            "dataset_desk/__init__.py",
+            "dataset_desk/description_gate.py",
+            "dataset_desk/desk.py",
+            "dataset_desk/errors.py",
+            "fuzz/fuzz_dataset_desk.py"
+          ],
+          "importsFiles": [
+            "dataset_desk/__init__.py",
+            "dataset_desk/description_gate.py",
+            "dataset_desk/desk.py",
+            "dataset_desk/errors.py",
+            "fuzz/fuzz_dataset_desk.py",
+            "tests/fakes.py"
+          ],
+          "path": "tests/test_fuzz_corpus.py",
+          "pytestStyle": true,
+          "testFramework": "unittest"
+        },
+        {
           "exports": [
             "rec"
           ],
@@ -7056,7 +7237,7 @@
       "origin": "authored",
       "role": "test",
       "testRunners": [
-        "unittest"
+        "pytest"
       ],
       "testedBy": 0,
       "unresolvedNamed": [
@@ -7076,29 +7257,30 @@
   ],
   "doors": [
     {
-      "checksCount": 2,
+      "checksCount": 3,
       "commands": [
         {
           "dir": "",
           "job": "ci",
           "programs": [
-            "python"
+            "uv"
           ],
-          "step": "Install (the package and its dev tools; no model libraries)"
+          "step": "Install locked dependencies"
         },
         {
           "dir": "",
           "job": "ci",
           "programs": [
-            "bash"
+            "bash",
+            "uv"
           ],
-          "step": "Verify (lint, tests, smoke)"
+          "step": "Verify (ruff, pytest, unittest, smoke)"
         },
         {
           "dir": "",
           "job": "ci",
           "programs": [
-            "python"
+            "uv"
           ],
           "step": "Coverage (floor 90)"
         },
@@ -7107,9 +7289,17 @@
           "job": "ci",
           "programs": [
             "cd",
-            "python"
+            "uv"
           ],
           "step": "Package (build, twine check, install smoke) and dependency audit"
+        },
+        {
+          "dir": "site",
+          "job": "ci",
+          "programs": [
+            "npm"
+          ],
+          "step": "Audit site dependencies"
         },
         {
           "dir": "",
@@ -7142,21 +7332,6 @@
             {
               "ranges": [
                 {
-                  "from": "3.11",
-                  "range": ">=3.11.0 <3.12.0-0"
-                },
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "Set up Python ${{ matrix.python-version }}",
-              "uses": "actions/setup-python",
-              "version": "${{ matrix.python-version }}"
-            },
-            {
-              "ranges": [
-                {
                   "from": "22",
                   "range": ">=22.0.0 <23.0.0-0"
                 }
@@ -7183,6 +7358,11 @@
           "files": 7
         },
         {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
           "boundary": "root",
           "depth": 0,
           "files": 1
@@ -7195,7 +7375,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         }
       ],
       "readers": [],
@@ -7203,9 +7383,18 @@
         {
           "directory": true,
           "job": "ci",
+          "matched": true,
           "path": "dataset_desk/",
           "runKind": "checks",
-          "via": "build pyproject.toml"
+          "via": "ruff"
+        },
+        {
+          "directory": true,
+          "job": "ci",
+          "matched": true,
+          "path": "fuzz/",
+          "runKind": "checks",
+          "via": "ruff"
         },
         {
           "directory": true,
@@ -7213,7 +7402,7 @@
           "matched": true,
           "path": "scripts/",
           "runKind": "checks",
-          "via": "verify.sh → ruff"
+          "via": "ruff"
         },
         {
           "directory": true,
@@ -7221,7 +7410,7 @@
           "matched": true,
           "path": "tests/",
           "runKind": "executes",
-          "via": "unittest"
+          "via": "pytest pyproject.toml"
         },
         {
           "job": "ci",
@@ -7229,7 +7418,7 @@
           "runKind": "executes"
         }
       ],
-      "runsCount": 4,
+      "runsCount": 5,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -7244,21 +7433,18 @@
       "stages": [],
       "tests": [
         {
+          "config": "pyproject.toml",
+          "files": 10,
           "job": "ci",
-          "ran": [
-            "verify.sh"
-          ],
-          "runner": null,
-          "step": "Verify (lint, tests, smoke)",
-          "through": [
-            "verify.sh"
-          ]
+          "runner": "pytest",
+          "step": "Verify (ruff, pytest, unittest, smoke)"
         },
         {
+          "config": "pyproject.toml",
           "coverage": true,
-          "files": 9,
+          "files": 10,
           "job": "ci",
-          "runner": "unittest",
+          "runner": "pytest",
           "step": "Coverage (floor 90)"
         }
       ],
@@ -7279,8 +7465,11 @@
             "atlas/**",
             "codecov.yml",
             "dataset_desk/**",
+            "fuzz/**",
             "pyproject.toml",
+            "site/package*.json",
             "tests/**",
+            "uv.lock",
             "verify.sh"
           ]
         },
@@ -7288,10 +7477,21 @@
           "event": "workflow_dispatch"
         }
       ],
+      "unresolvedChecks": [
+        {
+          "job": "ci",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Install locked dependencies",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
       "uses": [
         "actions/checkout",
         "actions/setup-node",
-        "actions/setup-python",
+        "astral-sh/setup-uv",
         "codecov/codecov-action"
       ],
       "usesWorkflowToken": false
@@ -7439,50 +7639,51 @@
       "usesWorkflowToken": false
     },
     {
-      "checksCount": 1,
+      "checksCount": 0,
       "commands": [
         {
           "dir": "",
           "job": "build",
           "programs": [
-            "python"
+            "uv"
           ],
-          "step": "The tag matches the version"
-        },
-        {
-          "dir": "",
-          "job": "build",
-          "programs": [
-            "python"
-          ],
-          "step": "Build and check"
+          "step": "Verify tag matches pyproject.toml version"
         },
         {
           "dir": "",
           "job": "build",
           "programs": [
             "cd",
-            "python"
+            "uv"
           ],
-          "step": "Install the wheel in a fresh venv"
+          "step": "Build and check"
         },
         {
           "dir": "",
-          "job": "build",
+          "job": "release",
           "programs": [
-            "base64",
-            "echo",
+            "1",
+            "gh"
+          ],
+          "step": "Create draft GitHub Release"
+        },
+        {
+          "dir": "",
+          "job": "release",
+          "programs": [
+            "cd",
+            "cosign",
             "sha256sum"
           ],
-          "step": "Hash the distributions"
+          "step": "Checksum and sign release artifacts with keyless Cosign"
         },
         {
           "dir": "",
-          "job": "upload",
+          "job": "release",
           "programs": [
             "gh"
           ],
-          "step": "Attach the wheel and the sdist"
+          "step": "Upload signed assets and publish immutable release"
         }
       ],
       "elsewhere": [],
@@ -7490,19 +7691,19 @@
       "gated": [
         {
           "jobs": [
-            "provenance",
             "publish",
-            "upload"
+            "release"
           ],
           "pushes": false,
           "sends": [
             "publishesTo:pypi",
-            "assets:file:dist/*.tar.gz",
-            "assets:file:dist/*.whl"
+            "assets:file:dist/*",
+            "releases"
           ],
           "stages": [],
           "when": {
-            "event": "release"
+            "event": "push",
+            "tags": true
           }
         }
       ],
@@ -7520,19 +7721,6 @@
                 "libc": "glibc",
                 "os": "linux"
               }
-            }
-          ],
-          "setup": [
-            {
-              "ranges": [
-                {
-                  "from": "3.12",
-                  "range": ">=3.12.0 <3.13.0-0"
-                }
-              ],
-              "step": "1",
-              "uses": "actions/setup-python",
-              "version": "3.12"
             }
           ]
         },
@@ -7557,17 +7745,7 @@
         },
         {
           "basis": "declared",
-          "name": "provenance",
-          "runsOn": [
-            {
-              "labels": [],
-              "unresolved": "called workflow"
-            }
-          ]
-        },
-        {
-          "basis": "declared",
-          "name": "upload",
+          "name": "release",
           "runsOn": [
             {
               "labels": [
@@ -7592,29 +7770,16 @@
       "name": "Release",
       "permissions": [
         "actions:read",
+        "attestations:write",
         "contents:read",
         "contents:write",
         "id-token:write"
       ],
       "pushes": false,
-      "reach": [
-        {
-          "boundary": "dataset_desk",
-          "depth": 0,
-          "files": 7
-        }
-      ],
+      "reach": [],
       "readers": [],
-      "runs": [
-        {
-          "directory": true,
-          "job": "build",
-          "path": "dataset_desk/",
-          "runKind": "checks",
-          "via": "build pyproject.toml"
-        }
-      ],
-      "runsCount": 1,
+      "runs": [],
+      "runsCount": 0,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -7629,10 +7794,93 @@
       "stages": [],
       "triggers": [
         {
-          "event": "release",
-          "types": [
-            "published"
+          "event": "push",
+          "tags": [
+            "v*"
           ]
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "unresolvedChecks": [
+        {
+          "job": "build",
+          "manifest": "pyproject.toml",
+          "requires": ">=3.11",
+          "rule": "D1-python",
+          "step": "Build and check",
+          "tool": "uv sync",
+          "why": "no setup-python step before it"
+        }
+      ],
+      "uses": [
+        "actions/attest-build-provenance",
+        "actions/checkout",
+        "actions/download-artifact",
+        "actions/upload-artifact",
+        "astral-sh/setup-uv",
+        "pypa/gh-action-pypi-publish",
+        "sigstore/cosign-installer"
+      ],
+      "usesWorkflowToken": true
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "13 19 * * 1",
+          "event": "schedule"
         },
         {
           "event": "workflow_dispatch"
@@ -7640,12 +7888,11 @@
       ],
       "uses": [
         "actions/checkout",
-        "actions/download-artifact",
-        "actions/setup-python",
         "actions/upload-artifact",
-        "pypa/gh-action-pypi-publish"
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
-      "usesWorkflowToken": true
+      "usesWorkflowToken": false
     },
     {
       "checksCount": 0,
@@ -7692,6 +7939,11 @@
   ],
   "edges": [
     {
+      "from": "fuzz",
+      "kind": "file",
+      "to": "dataset_desk"
+    },
+    {
       "from": "scripts",
       "kind": "file",
       "to": "dataset_desk"
@@ -7701,12 +7953,18 @@
       "fromTests": true,
       "kind": "file",
       "to": "dataset_desk"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "kind": "file",
+      "to": "fuzz"
     }
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "715867e14da681540234325cfb546cd478921cc9",
-    "tracked": 67
+    "commit": "0d1ec799f3cb45956a7544844a5fab5a14b17c13",
+    "tracked": 72
   },
   "landings": [
     {
@@ -7951,7 +8209,7 @@
       "path": "site/package.json",
       "private": true,
       "role": "installed",
-      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "roleFrom": "door CI, job ci, step Audit site dependencies: npm ci in site",
       "version": "0.0.1"
     }
   ],
@@ -8012,6 +8270,6 @@
   "packagesPublished": [],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 9,
+  "testFiles": 10,
   "unassigned": []
 }

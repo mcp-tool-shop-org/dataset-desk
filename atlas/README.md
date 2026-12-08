@@ -1,27 +1,35 @@
 # dataset-desk: how it works
 
-Mapped at 2026-12-05 from commit 4a64276 by Atlas 1.28.0.
+Mapped at 2026-12-08 from commit 0d1ec79 by Atlas 1.28.0.
 
 ## What this is
 
 dataset-desk: a review desk for visual datasets — duplicates, outliers, search, and a model-free description gate. (written by a person)
 
-6 parts, mostly Python (20 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.
+7 parts, mostly Python (22 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.
 
-## What changed since 2026-12-05 (c6813f0)
+## What changed since 2026-12-05 (4a64276)
 
-Nothing structural changed since 2026-12-05; 1 file changed content.
+- fuzz now imports dataset_desk.
+- tests now imports fuzz.
+- CI's push trigger now also names `fuzz/**`, `site/package*.json` and `uv.lock`.
+- CI now also checks fuzz/.
+- Release now also starts when a tag matching `v*` is pushed.
+- And 3 more changes to doors.
+- fuzz is a new part, drawn from `fuzz/**`.
+- 5 files added and 9 changed content, across 5 parts.
 
 ## What comes in
 
-1. **CI.** On a pull request to main; on a push to main touching 7 paths; or by hand. Runs verify.sh and tests/; checks dataset_desk/ and scripts/.
+1. **CI.** On a pull request to main; on a push to main touching 10 paths; or by hand. Runs verify.sh and tests/; checks dataset_desk/, fuzz/ and scripts/.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
-3. **Release.** When a release is published; or by hand. Checks dataset_desk/.
-4. **dataset-desk** (a command people run). Runs dataset_desk/desk.py.
+3. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`13 19 * * 1`), Monday at 19:13 UTC; or by hand. Runs no file this map can see.
+4. **Release.** When a tag matching `v*` is pushed; or by hand. Runs no file this map can see.
+5. **dataset-desk** (a command people run). Runs dataset_desk/desk.py.
 
 ## What happens through CI
 
-1. The workflow runs verify.sh in the repository root and tests/ in tests; it checks dataset_desk/ in dataset_desk and scripts/ in scripts.
+1. The workflow runs verify.sh in the repository root and tests/ in tests; it checks dataset_desk/ in dataset_desk, fuzz/ in fuzz and scripts/ in scripts.
 2. It uploads coverage to Codecov.
 
 ## Who reads the results
@@ -32,17 +40,26 @@ CI writes nothing this map can see.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
-**Release** checks dataset_desk/ and publishes to PyPI and uploads dist/*.tar.gz and dist/*.whl to the release on a release event.
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
+
+**Release** runs no file this map can see and publishes to PyPI, creates a GitHub release, and uploads dist/* to the release, on a tag push.
 
 **dataset-desk** (a command people run) runs dataset_desk/desk.py.
 
 ## What breaks what
 
-- **dataset_desk** is imported by 1 part (scripts), and by 1 more only from tests; it sits on the path of 3 doors.
+- **dataset_desk** is imported by 2 parts (fuzz, scripts), and by 1 more only from tests; it sits on the path of 2 doors.
+- **fuzz** is imported only from tests, by 1 part (tests), and sits on the path of 1 door.
 
 ## What tends to change together
 
-No two source files changed together often enough to name.
+- **tests/test_backends.py** and **tests/test_desk.py** changed together in 5 of 5 commits, inside the tests part.
+- **dataset_desk/backends.py** and **tests/test_desk.py** changed together in 4 of 6 commits, and the tests part imports the dataset_desk part.
+- **dataset_desk/desk.py** and **tests/test_backends.py** changed together in 5 of 9 commits, and the tests part imports the dataset_desk part.
+
+2 files changed together with their own tests, as expected.
+
+Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.
 
 Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits.
 

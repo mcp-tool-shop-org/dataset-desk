@@ -6,8 +6,9 @@
   ],
   "breaks": [
     {
-      "doors": 3,
+      "doors": 2,
       "importedBy": [
+        "fuzz",
         "scripts"
       ],
       "importedByTests": [
@@ -16,46 +17,155 @@
       "kind": "part",
       "name": "dataset_desk",
       "partLabel": "dataset_desk"
+    },
+    {
+      "doors": 1,
+      "importedBy": [],
+      "importedByTests": [
+        "tests"
+      ],
+      "kind": "part",
+      "name": "fuzz",
+      "partLabel": "fuzz"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 5,
       "assigned": 0,
-      "changed": 1,
+      "changed": 9,
       "moved": 0,
-      "parts": 1,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "import-added",
+        "sentence": "fuzz now imports dataset_desk.",
+        "subjects": [
+          "fuzz",
+          "dataset_desk"
+        ]
+      },
+      {
+        "kind": "import-added",
+        "sentence": "tests now imports fuzz.",
+        "subjects": [
+          "tests",
+          "fuzz"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI's push trigger now also names `fuzz/**`, `site/package*.json` and `uv.lock`.",
+        "subjects": [
+          ".github/workflows/ci.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "CI now also checks fuzz/.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "fuzz/"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "Release now also starts when a tag matching `v*` is pushed.",
+        "subjects": [
+          ".github/workflows/release.yml"
+        ]
+      },
+      {
+        "kind": "door",
+        "sentence": "And 3 more changes to doors.",
+        "subjects": []
+      },
+      {
+        "kind": "part",
+        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "subjects": [
+          "fuzz"
+        ]
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
+        "sentence": "5 files added and 9 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "c6813f0b5c316c03339695f5a418e49e49e991f1",
-      "generatedAt": "2026-12-05T18:32:53.410Z"
+      "commit": "4a6427660349f7d218664d076d36af5d491b1526",
+      "generatedAt": "2026-12-05T19:22:31.310Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
-  "changesTogether": [],
+  "changesTogether": [
+    {
+      "a": "tests/test_backends.py",
+      "b": "tests/test_desk.py",
+      "either": 5,
+      "partLabels": [
+        "tests",
+        "tests"
+      ],
+      "parts": [
+        "tests",
+        "tests"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
+    {
+      "a": "dataset_desk/backends.py",
+      "b": "tests/test_desk.py",
+      "either": 6,
+      "partLabels": [
+        "dataset_desk",
+        "tests"
+      ],
+      "parts": [
+        "dataset_desk",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 4
+    },
+    {
+      "a": "dataset_desk/desk.py",
+      "b": "tests/test_backends.py",
+      "either": 9,
+      "partLabels": [
+        "dataset_desk",
+        "tests"
+      ],
+      "parts": [
+        "dataset_desk",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 5
+    }
+  ],
   "changesTogetherNote": [
+    "2 files changed together with their own tests, as expected.",
+    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
     "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
   ],
-  "changesTogetherWithTests": 0,
-  "commit": "4a6427660349f7d218664d076d36af5d491b1526",
+  "changesTogetherWithTests": 2,
+  "commit": "0d1ec799f3cb45956a7544844a5fab5a14b17c13",
   "defaultBranch": "main",
-  "derived": "6 parts, mostly Python (20 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 4 doors; the busiest is CI, which reaches 4 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.",
+  "derived": "7 parts, mostly Python (22 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.",
   "doors": [
     {
       "checks": [
         "dataset_desk/",
+        "fuzz/",
         "scripts/"
       ],
-      "checksCount": 2,
+      "checksCount": 3,
       "checksMore": 0,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
@@ -67,6 +177,11 @@
           "boundary": "dataset_desk",
           "depth": 0,
           "files": 7
+        },
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
         },
         {
           "boundary": "root",
@@ -81,7 +196,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 9
+          "files": 10
         }
       ],
       "runs": [
@@ -96,7 +211,7 @@
       "stages": [],
       "triggers": [
         "on a pull request to main",
-        "on a push to main touching 7 paths",
+        "on a push to main touching 10 paths",
         "or by hand"
       ]
     },
@@ -132,32 +247,47 @@
       ]
     },
     {
-      "checks": [
-        "dataset_desk/"
+      "checks": [],
+      "checksCount": 0,
+      "checksMore": 0,
+      "file": ".github/workflows/scorecard.yml",
+      "id": ".github/workflows/scorecard.yml",
+      "landings": [],
+      "name": "OpenSSF Scorecard",
+      "pushes": false,
+      "reach": [],
+      "runs": [],
+      "runsCount": 0,
+      "runsMore": 0,
+      "sends": [
+        "uploads a SARIF report to code scanning"
       ],
-      "checksCount": 1,
+      "stages": [],
+      "triggers": [
+        "on a `branch_protection_rule` event",
+        "on a schedule (`13 19 * * 1`), Monday at 19:13 UTC",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [],
+      "checksCount": 0,
       "checksMore": 0,
       "file": ".github/workflows/release.yml",
       "id": ".github/workflows/release.yml",
       "landings": [],
       "name": "Release",
       "pushes": false,
-      "reach": [
-        {
-          "boundary": "dataset_desk",
-          "depth": 0,
-          "files": 7
-        }
-      ],
+      "reach": [],
       "runs": [],
       "runsCount": 0,
       "runsMore": 0,
       "sends": [
-        "publishes to PyPI and uploads dist/*.tar.gz and dist/*.whl to the release on a release event"
+        "publishes to PyPI, creates a GitHub release, and uploads dist/* to the release, on a tag push"
       ],
       "stages": [],
       "triggers": [
-        "when a release is published",
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ]
     },
@@ -191,10 +321,16 @@
   "duplicates": [],
   "duplicatesLead": null,
   "duplicatesNote": [],
-  "edges": [],
+  "edges": [
+    {
+      "from": "fuzz",
+      "fromTests": false,
+      "to": "dataset_desk"
+    }
+  ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-05T19:22:31.310Z",
+  "generatedAt": "2026-12-08T17:22:42.592Z",
   "limits": [
     "3 imports could not be resolved: `scripts/colab/desk_bundle_now.py` imports a path built at run time; `tests/test_colab_draft_lane.py` imports a path built at run time; `tests/test_training_captions.py` imports a path built at run time.",
     "6 writes and 7 reads use paths built at run time and are not named here.",
@@ -208,12 +344,13 @@
   "partLabels": {
     ".github": ".github",
     "dataset_desk": "dataset_desk",
+    "fuzz": "fuzz",
     "root": "the repository root",
     "scripts": "scripts",
     "site": "the site",
     "tests": "tests"
   },
-  "parts": 6,
+  "parts": 7,
   "readers": [],
   "repo": "mcp-tool-shop-org/dataset-desk",
   "sequences": [],
@@ -225,9 +362,9 @@
   "startReason": "This path follows dataset-desk (a command people run) from its entry, since CI runs only tests and checks.",
   "summary": "dataset-desk: a review desk for visual datasets — duplicates, outliers, search, and a model-free description gate.",
   "summaryFrom": "person",
-  "testFiles": 9,
+  "testFiles": 10,
   "testedBy": {
-    "dataset_desk": 7,
+    "dataset_desk": 8,
     "scripts": 0
   },
   "testedCodeParts": 2,
