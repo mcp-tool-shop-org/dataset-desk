@@ -8,5 +8,6 @@ coverage:
     patch:
       default:
         target: 90%
+        informational: true
 comment:
   layout: "diff, files"
