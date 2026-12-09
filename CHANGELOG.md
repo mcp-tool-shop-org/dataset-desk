@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-08
+
+### Security
+- **OpenSSF Scorecard & Best Practices hardening (#27, #28, #29):**
+  - Added `.github/workflows/scorecard.yml` (weekly + `branch_protection_rule` + `workflow_dispatch` OSSF Scorecard analysis with SARIF upload) and `.github/dependabot.yml` for `uv`, `github-actions`, and `npm` (`/site`).
+  - Hardened `.github/workflows/ci.yml`, `.github/workflows/pages.yml`, and `.github/workflows/release.yml` with explicit minimal top-level/job `permissions`, SHA-pinned actions, `uv sync --frozen` lockfile enforcement, `pip-audit --strict`, `npm audit --audit-level=high`, Cosign keyless artifact signing, SLSA build provenance attestation (`actions/attest-build-provenance`), and draft-first immutable GitHub Release publishing.
+  - Added response SLAs to `SECURITY.md`, security/PR review guidelines to `CONTRIBUTING.md`, and the OpenSSF Best Practices passing badge to `README.md`.
+  - Guarded deep JSON recursion in `dataset_desk/desk.py` and tightened `dataset_desk/description_gate.py`.
+- **Dependency updates (#21, #23, #26):**
+  - Upgraded `pillow`, `certifi`, `filelock` (`4.3.3` in `uv.lock`), `setuptools`, and `astro` (`^7.4.7` -> `^7.4.14` in `site/`) to clear Dependabot security alerts.
+
+### Added
+- **Fuzzing & property tests (#28):**
+  - Added `fuzz/fuzz_dataset_desk.py` (Atheris fuzz harness for CPU-only parsers, schemas, and entrypoints) and `tests/test_fuzz_corpus.py`.
+- **Colab caption-drafting lane (`scripts/colab/`):**
+  - Vendors `style-dataset-lab` window library (`colab_window.sh`, `launch_guards.py`, `remote_runner.py`) at commit
+    `df9a1b3be2f8729a57776253e9b0cb32b7f5299c` with SHA-256 input verification and `launch_guards.sha256_self_normalized`
+    self-pinning.
+  - Adds `scripts/colab/launch_desk_draft.sh`, `scripts/colab/desk_draft_helper.py`, `scripts/colab/desk_bundle_now.py`,
+    and hash-locked `scripts/colab/locks/desk_draft.lock` with `--dry`, `--stub` (`CPU-high-mem` real install +
+    weight prefetch & sha check + offline `AutoConfig` load + `compose --draft fake` on 2 synthetic images), and GPU
+    drafting (`L4`/`A100`/`H100`, VRAM >= 22,000 MiB, disk & host-RAM guards, rig-built wheel + uv venv install,
+    local-disk `Qwen/Qwen3-VL-8B-Instruct` @ `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b` fetch with mode-600 token
+    shredding, HTTP 429 backoff inside download bound, `HF_HUB_OFFLINE=1`, per-record heartbeat, chunked private-image
+    upload & verified output fetch, VM workdir deletion before stop, and non-null `refusal_code`/`why` markers with
+    HTTP 412 never-retry vs HTTP 503 retry-later classification).
+  - Adds `EMBEDDING_BACKEND_FORBIDDEN` (`DATASET_DESK_FORBID_EMBEDDERS=1`), `DATASET_DESK_EMBEDDER_LOG_FILE`, and
+    `DATASET_DESK_DRAFT_HEARTBEAT_FILE` support in `dataset_desk/backends.py` and `dataset_desk/errors.py`.
+  - Privacy and bounds hardening: compose-allowlist project upload tar (`prune_project_walk_dirs`, followed-link cycle
+    refusal `PROJECT_LINK_CYCLE`, and `uploaded_file_count` / `uploaded_total_bytes` window telemetry without file
+    names), path-free `pool_detection` and manifests/window records, rig chunk-staging cleanup across normal exits,
+    refusals, guard trips, and signals, `+70 s` VM-cleanup step reserve in `COLAB_CLEANUP_STOP_ATTEMPTED_BY_S` and
+    `COLAB_CLEANUP_BOUND_S`, separate `--model-load-stall-s` (`420` s default, `MODEL_LOAD_STALLED`) and
+    `--desk-cmd-timeout-s` (`300` s default, `DESK_COMMAND_TIMEOUT`), and magic-byte image inspection on output bundles.
+
 ### Fixed
 - **Colab lane, before the first real L4 window (private training images go to the VM):**
   - Cleanup kills only its own descendants: tracked PIDs are signalled only if alive, no older than the launcher, and
@@ -52,28 +87,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
     failed `launch_guards` import keep the scrub incomplete; the token scrub carries on past a bad file
     (`TOKEN_SCRUB_FAILED`), handles `\/`, escaped quotes and the JSON `"access_token": "..."` form.
   - Coverage unchanged (the lane scripts sit outside the measured `dataset_desk` package; floor 90 stays).
-
-### Added
-- **Colab caption-drafting lane (`scripts/colab/`):**
-  - Vendors `style-dataset-lab` window library (`colab_window.sh`, `launch_guards.py`, `remote_runner.py`) at commit
-    `df9a1b3be2f8729a57776253e9b0cb32b7f5299c` with SHA-256 input verification and `launch_guards.sha256_self_normalized`
-    self-pinning.
-  - Adds `scripts/colab/launch_desk_draft.sh`, `scripts/colab/desk_draft_helper.py`, `scripts/colab/desk_bundle_now.py`,
-    and hash-locked `scripts/colab/locks/desk_draft.lock` with `--dry`, `--stub` (`CPU-high-mem` real install +
-    weight prefetch & sha check + offline `AutoConfig` load + `compose --draft fake` on 2 synthetic images), and GPU
-    drafting (`L4`/`A100`/`H100`, VRAM >= 22,000 MiB, disk & host-RAM guards, rig-built wheel + uv venv install,
-    local-disk `Qwen/Qwen3-VL-8B-Instruct` @ `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b` fetch with mode-600 token
-    shredding, HTTP 429 backoff inside download bound, `HF_HUB_OFFLINE=1`, per-record heartbeat, chunked private-image
-    upload & verified output fetch, VM workdir deletion before stop, and non-null `refusal_code`/`why` markers with
-    HTTP 412 never-retry vs HTTP 503 retry-later classification).
-  - Adds `EMBEDDING_BACKEND_FORBIDDEN` (`DATASET_DESK_FORBID_EMBEDDERS=1`), `DATASET_DESK_EMBEDDER_LOG_FILE`, and
-    `DATASET_DESK_DRAFT_HEARTBEAT_FILE` support in `dataset_desk/backends.py` and `dataset_desk/errors.py`.
-  - Privacy and bounds hardening: compose-allowlist project upload tar (`prune_project_walk_dirs`, followed-link cycle
-    refusal `PROJECT_LINK_CYCLE`, and `uploaded_file_count` / `uploaded_total_bytes` window telemetry without file
-    names), path-free `pool_detection` and manifests/window records, rig chunk-staging cleanup across normal exits,
-    refusals, guard trips, and signals, `+70 s` VM-cleanup step reserve in `COLAB_CLEANUP_STOP_ATTEMPTED_BY_S` and
-    `COLAB_CLEANUP_BOUND_S`, separate `--model-load-stall-s` (`420` s default, `MODEL_LOAD_STALLED`) and
-    `--desk-cmd-timeout-s` (`300` s default, `DESK_COMMAND_TIMEOUT`), and magic-byte image inspection on output bundles.
 
 ## [0.3.0] - 2026-11-12
 
