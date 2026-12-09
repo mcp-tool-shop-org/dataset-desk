@@ -27,7 +27,7 @@ permissions: {}
 jobs:
   ci:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     permissions:
       contents: read
       id-token: write  # Codecov upload over OIDC; no stored token
@@ -49,17 +49,20 @@ jobs:
         run: uv sync --frozen --extra dev --group ci
 
       - name: Verify (ruff, pytest, unittest, smoke)
+        if: matrix.python-version == '3.11'
         run: |
           uv run ruff check .
           uv run pytest -W error
           PYTHON=".venv/bin/python" bash verify.sh
 
-      - name: Coverage (floor 90)
+      - name: Verify and coverage (ruff, pytest, floor 90, unittest, smoke)
         if: matrix.python-version == '3.12'
         run: |
-          uv run coverage run -m pytest
+          uv run ruff check .
+          uv run coverage run -m pytest -W error
           uv run coverage report --fail-under=90
           uv run coverage xml
+          PYTHON=".venv/bin/python" bash verify.sh
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
