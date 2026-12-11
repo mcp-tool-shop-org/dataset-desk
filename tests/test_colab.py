@@ -16,6 +16,7 @@ from unittest import mock
 
 from dataset_desk import colab, desk
 from dataset_desk.errors import DeskError
+import fakes
 
 
 def _make_sample_project(root: Path, count: int = 5) -> Path:
@@ -29,8 +30,9 @@ def _make_sample_project(root: Path, count: int = 5) -> Path:
     return proj
 
 
-class ColabShardTests(unittest.TestCase):
+class ColabShardTests(fakes.IsolatedDeskTestCase):
     def setUp(self) -> None:
+        super().setUp()
         self.tmp_path = Path(tempfile.mkdtemp(prefix="dd_colab_test_"))
         self.addCleanup(shutil.rmtree, self.tmp_path, True)
 
