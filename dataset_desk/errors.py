@@ -29,6 +29,8 @@ CODES = {
     "ENV_NO_CUDA_TORCH": "install a CUDA build of torch from https://download.pytorch.org (PyPI's Windows torch is CPU-only), or pass --device cpu",
     "STATE_NO_INDEX": "run `dataset-desk index` with the same --project, --backend and --out first",
     "EMBEDDING_BACKEND_FORBIDDEN": "use --backend none or compose without an embedding backend; the Colab draft lane never loads embedders",
+    "DEP_COLAB_RUNNER_MISSING": "install colab-runner>=0.4.0 or run under WSL with colab-runner on PYTHONPATH",
+    "COLAB_SHARD_RUN_FAILED": "inspect colab_runner stderr/stdout and retry with --dry or --local-cpu",
     "RUNTIME_UNEXPECTED": "rerun with --debug for the stack trace, and report it if it persists",
 }
 

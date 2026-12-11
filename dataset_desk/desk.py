@@ -46,7 +46,7 @@ from dataset_desk import backends  # noqa: E402 — must run before numpy import
 backends.cap_threads(backends._argv_threads())
 
 import numpy as np  # noqa: E402
-from dataset_desk import description_gate, registry  # noqa: E402
+from dataset_desk import colab as colab_shard, description_gate, registry  # noqa: E402
 from dataset_desk.errors import EXIT_RUNTIME, DeskError  # noqa: E402
 from dataset_desk import __version__  # noqa: E402
 
@@ -3576,7 +3576,8 @@ def main(argv: list[str] | None = None, make=backends.make) -> int:
     image_cmds = ("scan", "index", "dupes", "search", "coverage", "report")
     caption_cmds = ("compose", "import-edits", "sidecar-import")
     text_cmds = ("text-index", "text-dupes", "text-search", "lineage")
-    all_cmds = [*image_cmds, *caption_cmds, *text_cmds]
+    colab_cmds = ("colab-plan", "colab-run", "colab-merge")
+    all_cmds = [*image_cmds, *caption_cmds, *text_cmds, *colab_cmds]
     all_backends = [*registry.REGISTRY, "none", "fake"]
 
     ap = argparse.ArgumentParser(
@@ -3595,7 +3596,10 @@ def main(argv: list[str] | None = None, make=backends.make) -> int:
                 "  text-index     scan --source or --rnd-data and embed text/code files into <out>/<backend>/text/\n"
                 "  text-dupes     text pairs at or above --semantic, as JSON\n"
                 "  text-search    the nearest text/code files to --text\n"
-                "  lineage        for code files, the nearest same-name versions across runs\n\n"
+                "  lineage        for code files, the nearest same-name versions across runs\n"
+                "  colab-plan     build a $0.00 T4/2x-T4 colab-runner v0.4.0 horizontal shard workspace under --out\n"
+                "  colab-run      execute a Colab shard workspace via colab-runner shard run (--dry/--local-cpu/--resume)\n"
+                "  colab-merge    merge shard_output.jsonl files from shard_* runs into a deduplicated JSONL\n\n"
                 "exit codes: 0 ok, 1 user error or refusal, 2 unexpected error"))
     ap.add_argument("command", choices=all_cmds, help="what to do")
     ap.add_argument("--version", action="version", version=f"dataset-desk {__version__}")
@@ -3660,8 +3664,83 @@ def main(argv: list[str] | None = None, make=backends.make) -> int:
     ap.add_argument("--image", help="search: an image file")
     ap.add_argument("--subjects", help="coverage/report: a file with one wanted subject per line")
     ap.add_argument("-k", type=int, default=10, help="search: how many results")
+    ap.add_argument("--colab-card", dest="colab_card", default="T4",
+                    help="colab-plan/colab-run: Colab accelerator (default: T4 16GB fp16; also L4, A100, G4, V5E1, V6E1, CPU)")
+    ap.add_argument("--colab-shape", dest="colab_shape", default=None,
+                    help="colab-plan/colab-run: VM memory shape (standard|high-mem; auto-guarded on L4/G4)")
+    ap.add_argument("--shards", type=int, default=2,
+                    help="colab-plan/colab-run: number of horizontal task shards (default: 2)")
+    ap.add_argument("--workers", type=int, default=None,
+                    help="colab-plan/colab-run: concurrent Colab VMs (default: card pool ceiling, e.g. 2 on T4)")
+    ap.add_argument("--cap", type=float, default=2.5,
+                    help="colab-plan/colab-run: hard total Compute Unit cap across all shards (default: 2.5)")
+    ap.add_argument("--max-rate", dest="max_rate", type=float, default=None,
+                    help="colab-plan/colab-run: optional launch-time max CU/hr rate ceiling")
+    ap.add_argument("--wall-s", dest="wall_s", type=int, default=3600,
+                    help="colab-plan/colab-run: hard wall-clock limit per shard in seconds (default: 3600)")
+    ap.add_argument("--spec", default=None,
+                    help="colab-run: path to colab-window.toml (default: <out>/colab-window.toml)")
+    ap.add_argument("--dry", action="store_true",
+                    help="colab-run: validate shard plan without provisioning Colab VMs ($0.00)")
+    ap.add_argument("--local-cpu", dest="local_cpu", action="store_true",
+                    help="colab-run: run shard workers locally on CPU at $0.00")
+    ap.add_argument("--resume", action="store_true",
+                    help="colab-run: resume incomplete shards from existing workspace")
+    ap.add_argument("--merged-out", dest="merged_out", default=None,
+                    help="colab-merge: destination JSONL path (default: <out>/merged_shards.jsonl)")
     ap.add_argument("--debug", action="store_true", help="show stack traces for unexpected errors")
     a = ap.parse_args(argv)
+
+    if a.command in colab_cmds:
+        if a.command == "colab-plan":
+            if not a.project:
+                ap.error("colab-plan requires --project")
+            eff_out = os.path.abspath(a.out or os.path.join("desk-out", f"{os.path.basename(os.path.abspath(a.project))}-colab"))
+            eff_backend = a.backend or "siglip2"
+            plan = colab_shard.build_colab_shard_workspace(
+                a.project,
+                eff_out,
+                backend=eff_backend,
+                card=a.colab_card,
+                shape=a.colab_shape,
+                shards=a.shards,
+                workers=a.workers,
+                cap=a.cap,
+                max_rate=a.max_rate,
+                wall_s=a.wall_s,
+                limit=a.limit,
+            )
+            print(json.dumps(plan, indent=2))
+            return 0
+        if a.command == "colab-run":
+            if not a.out and not a.spec:
+                ap.error("colab-run requires --out or --spec")
+            eff_out = os.path.abspath(a.out or os.path.dirname(os.path.abspath(a.spec)))
+            eff_spec = os.path.abspath(a.spec or os.path.join(eff_out, "colab-window.toml"))
+            res = colab_shard.run_colab_shard_run(
+                eff_spec,
+                os.path.join(eff_out, "shards"),
+                shards=a.shards,
+                workers=a.workers,
+                card=a.colab_card,
+                shape=a.colab_shape,
+                cap=a.cap,
+                max_rate=a.max_rate,
+                wall_s=a.wall_s,
+                dry=a.dry,
+                local_cpu=a.local_cpu,
+                resume=a.resume,
+            )
+            print(json.dumps(res, indent=2))
+            return 0
+        if not a.out:
+            ap.error("colab-merge requires --out")
+        eff_out = os.path.abspath(a.out)
+        shards_dir = os.path.join(eff_out, "shards") if os.path.isdir(os.path.join(eff_out, "shards")) else eff_out
+        merged_dest = os.path.abspath(a.merged_out or os.path.join(eff_out, "merged_shards.jsonl"))
+        merged = colab_shard.merge_colab_shard_outputs(shards_dir, merged_dest)
+        print(json.dumps(merged, indent=2))
+        return 0 if merged["ok"] else 1
 
     backend = command_backend(a.command, a.backend, a.task)
     backends.check_device(a.device, a.grant)
