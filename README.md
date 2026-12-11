@@ -225,7 +225,7 @@ touches another run's folder.
 
 ## Status
 
-**v0.3.1, a public prototype.** The code is tested offline with small stand-ins for the model libraries.
+**v0.4.0, a public prototype.** The code is tested offline with small stand-ins for the model libraries.
 - **Calibration:** the studio's runs on its own data, on an RTX 5090, set the duplicate thresholds, which are provisional and rest on one pool per kind. The VRAM figures are conservative whole-card figures, CUDA context included, measured on an RTX 5090; other cards and corpora may differ. The code thresholds rest on 17 planted copies. The method and the data are in [newsletter issue 16](https://mcp-tool-shop-org.github.io/rnd/newsletter/issue-16/).
 - **Large projects:** duplicates, outliers and the look channel work in bounded blocks. On synthetic sets, the near-duplicate search and the look channel take minutes at 100,000 images, where they took hours or ran out of memory. The description gate's near-duplicate check uses an exact prefix filter, so it only compares descriptions that could reach 0.85. The first scan is about 2× faster per image, with identical results, and runs in parallel under `--threads`.
 - **Expect the command line to change before 1.0.**

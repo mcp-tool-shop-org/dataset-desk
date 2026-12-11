@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
+### Added
+- **Google Colab Compute Units `2x T4` horizontal sharding (`dataset_desk/colab.py`, #32):**
+  - Added `dataset-desk colab-plan`, `colab-run`, and `colab-merge` commands wired to `colab-runner >= 0.4.0` (`--spec`, `--out-dir`, `shards/shard_XX/collected/`).
+  - Defaults to `T4` (`16 GB`, `fp16` on `sm_75`, `pool_ceiling = 2`) for horizontal `2x T4` dataset indexing/scoring while preserving `dataset-desk`'s read-only project invariant (`PERM_OUT_INSIDE_PROJECT`) and guarding Standard-only shapes (`L4` / `G4`).
+  - Supports `$0.00` `--dry` and `--local-cpu` verification, deterministic round-robin partitioning, and deduplicated `colab-merge`.
+
 ## [0.3.1] - 2026-12-08
 
 ### Security
