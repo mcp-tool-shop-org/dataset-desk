@@ -136,6 +136,11 @@ dataset-desk compose      --project path/to/project --out desk-out/project --dra
 dataset-desk sidecar-import --project path/to/training-copy --out desk-out/training-copy
 dataset-desk index          --project path/to/training-copy --out desk-out/training-copy --backend none --sidecars
 dataset-desk report         --project path/to/training-copy --out desk-out/training-copy --backend none
+
+# Horizontal 2x T4 sharding via Google Colab Compute Units (colab-runner >= 0.4.0)
+dataset-desk colab-plan  --project path/to/project --out desk-out/colab --colab-card T4 --shards 2 --cap 2.5
+dataset-desk colab-run   --out desk-out/colab --dry
+dataset-desk colab-merge --out desk-out/colab
 ```
 
 ### Per-project caption rules (`caption-rules.json`) and provenance
