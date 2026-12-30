@@ -52,6 +52,7 @@ jobs:
         if: matrix.python-version == '3.11'
         run: |
           uv run ruff check .
+          uv run python scripts/check_complexity.py
           uv run pytest -W error
           PYTHON=".venv/bin/python" bash verify.sh
 
@@ -59,6 +60,7 @@ jobs:
         if: matrix.python-version == '3.12'
         run: |
           uv run ruff check .
+          uv run python scripts/check_complexity.py
           uv run coverage run -m pytest -W error
           uv run coverage report --fail-under=90
           uv run coverage xml
@@ -70,17 +72,16 @@ jobs:
         with:
           version: v11.3.1
           use_oidc: true
-          fail_ci_if_error: false
+          fail_ci_if_error: true
           disable_search: true
           files: coverage.xml
 
-      - name: Package (build, twine check, install smoke) and dependency audit
+      - name: Package (build, twine check, install smoke)
         if: matrix.python-version == '3.12'
         run: |
           uv build --out-dir dist
           uv run twine check --strict dist/*
           (cd /tmp && uv run --isolated --with "${GITHUB_WORKSPACE}/dist/"*.whl --no-project dataset-desk --help >/dev/null)
-          uv run pip-audit --strict .
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         if: matrix.python-version == '3.12'
@@ -90,8 +91,26 @@ jobs:
       - name: Audit site dependencies
         if: matrix.python-version == '3.12'
         working-directory: site
-        run: npm ci && npm audit --audit-level=high
+        run: npm ci && npm audit --audit-level=moderate
 
       - name: Atlas check
         if: matrix.python-version == '3.12'
         run: npx --yes @dogfood-lab/atlas@1.28.0 check
+
+  dependency-audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up uv (Python 3.12)
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: "3.12"
+
+      - name: Install locked dependencies
+        run: uv sync --frozen --extra dev --group ci
+
+      - run: uv run pip-audit --strict .
