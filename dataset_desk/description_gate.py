@@ -45,6 +45,8 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from dataset_desk.errors import DeskError
+from dataset_desk.assets import project_asset, sha256_file, _png_prompt_meta
+from dataset_desk.siblings import SiblingIndex, select_siblings as select_siblings, fallback_hash as _fallback_hash_hex
 
 STOPWORDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "stopwords.txt")
 CAPTION_RULES_FILENAME = "caption-rules.json"
@@ -1225,28 +1227,6 @@ def audit_records(
     }
 
 
-def _trace_comfy_prompt_text(graph: dict, link: Any) -> str | None:
-    visited: set[str] = set()
-    cur = link
-    while isinstance(cur, list) and cur and isinstance(cur[0], (str, int)):
-        nid = str(cur[0])
-        if nid in visited or nid not in graph:
-            break
-        visited.add(nid)
-        node = graph[nid]
-        if not isinstance(node, dict):
-            break
-        inp = node.get("inputs")
-        if not isinstance(inp, dict):
-            break
-        for key in ("text", "prompt", "text_g", "text_l"):
-            val = inp.get(key)
-            if isinstance(val, str) and val.strip():
-                return val.strip()
-        cur = inp.get("conditioning") or inp.get("conditioning_1") or inp.get("positive")
-    return None
-
-
 def _extract_png_prompt_text(path: str) -> str:
     """Extract embedded ComfyUI PNG tEXt `prompt` string when present, returning '' otherwise."""
     if os.path.splitext(path)[1].lower() != ".png":
@@ -1255,35 +1235,9 @@ def _extract_png_prompt_text(path: str) -> str:
         from PIL import Image
 
         with Image.open(path) as im:
-            raw = (getattr(im, "info", None) or {}).get("prompt")
+            return _png_prompt_meta(im).get("prompt", "")
     except Exception:  # noqa: BLE001
         return ""
-    if not raw or not isinstance(raw, str):
-        return ""
-    try:
-        graph = json.loads(raw)
-    except (json.JSONDecodeError, RecursionError):
-        return ""
-    if not isinstance(graph, dict):
-        return ""
-    fallback_texts: list[str] = []
-    for node in graph.values():
-        if not isinstance(node, dict):
-            continue
-        cls = node.get("class_type")
-        inp = node.get("inputs")
-        if not isinstance(cls, str) or not isinstance(inp, dict):
-            continue
-        if cls in ("KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced", "RandomNoise"):
-            pos_txt = _trace_comfy_prompt_text(graph, inp.get("positive"))
-            if pos_txt:
-                return pos_txt
-        elif cls in ("CLIPTextEncode", "TextEncodeQwenImageEditPlus"):
-            raw_txt = inp.get("text") if isinstance(inp.get("text"), str) else inp.get("prompt")
-            txt = raw_txt.strip() if isinstance(raw_txt, str) else ""
-            if txt:
-                fallback_texts.append(txt)
-    return fallback_texts[0] if fallback_texts else ""
 
 
 def _load_wave_prompts(project: str) -> dict[str, str]:
@@ -1316,7 +1270,7 @@ def _load_wave_prompts(project: str) -> dict[str, str]:
     return prompts
 
 
-def scan_sidecar_project(project: str) -> dict:
+def scan_sidecar_project(project: str, *, defer_png: bool = False) -> dict:
     """Scan `project` for images paired with same-stem `.txt` sidecars.
 
     - Each `(image, <stem>.txt)` pair becomes an approved record with provenance source `sidecar:<file>` and
@@ -1371,7 +1325,8 @@ def scan_sidecar_project(project: str) -> dict:
             images_without_sidecar.append(rel_img)
             continue
         rel_txt = f"{rel_dir}/{txt_fn}" if rel_dir else txt_fn
-        full_txt = os.path.join(abs_proj, *rel_txt.split("/"))
+        full_txt = project_asset(abs_proj, rel_txt)
+        full_img = project_asset(abs_proj, rel_img)
         paired_rel_txts.add(rel_txt)
         raw_pairs.append((stem, rel_img, full_img, rel_txt, full_txt))
 
@@ -1392,7 +1347,7 @@ def scan_sidecar_project(project: str) -> dict:
         )
         with open(full_txt, encoding="utf-8", errors="replace") as f:
             sidecar_text = f.read().strip()
-        gen_prompt = wave_prompts.get(rel_img) or _extract_png_prompt_text(full_img)
+        gen_prompt = wave_prompts.get(rel_img) or ("" if defer_png else _extract_png_prompt_text(full_img))
         records.append({
             "id": rid,
             "asset_path": rel_img,
@@ -1653,7 +1608,7 @@ def draft_flagged_records(
         return audit
 
     image_paths = [
-        os.path.join(project, r["asset_path"]) if r.get("asset_path") else ""
+        project_asset(project, r["asset_path"]) if r.get("asset_path") else ""
         for r in targets
     ]
     drafts = drafter.draft(image_paths)
@@ -1763,69 +1718,6 @@ def _hamming_hex(a: str, b: str) -> int:
     return (int(a, 16) ^ int(b, 16)).bit_count()
 
 
-def _fallback_hash_hex(asset_path: str) -> str:
-    return hashlib.sha256(asset_path.encode("utf-8")).hexdigest()
-
-
-def _dot_cosine(va: Any, vb: Any) -> float:
-    return float(sum(float(x) * float(y) for x, y in zip(va, vb, strict=True)))
-
-
-def select_siblings(
-    target_asset: str,
-    pool_assets: list[dict],
-    k_min: int = 3,
-    k_max: int = 5,
-    *,
-    image_vecs: dict[str, Any] | None = None,
-) -> list[str]:
-    """Choose 3 to 5 sibling images from the same project folder, nearest by DINOv2 image-only cosine similarity when
-    `image_vecs` is provided and otherwise nearest by dHash (falling back to other folders if fewer than `k_min`)."""
-    target_norm = (target_asset or "").replace("\\", "/")
-    target_folder = os.path.dirname(target_norm)
-    target_dh = None
-    for item in pool_assets:
-        if item["asset_path"] == target_norm:
-            target_dh = item.get("dhash")
-            break
-    if not target_dh:
-        target_dh = _fallback_hash_hex(target_norm)
-
-    norm_vecs: dict[str, Any] = {}
-    if image_vecs:
-        for k, v in image_vecs.items():
-            norm_vecs[k.replace("\\", "/")] = v
-    target_vec = norm_vecs.get(target_norm)
-
-    same_folder: list[tuple[tuple[float, int, str], str]] = []
-    other_folder: list[tuple[tuple[float, int, str], str]] = []
-    seen_paths: set[str] = {target_norm}
-
-    for item in pool_assets:
-        cand_path = item["asset_path"]
-        if not cand_path or cand_path in seen_paths:
-            continue
-        seen_paths.add(cand_path)
-        cand_dh = item.get("dhash") or _fallback_hash_hex(cand_path)
-        dist = _hamming_hex(target_dh, cand_dh)
-        cand_vec = norm_vecs.get(cand_path) if target_vec is not None else None
-        neg_cos = -round(_dot_cosine(target_vec, cand_vec), 6) if cand_vec is not None else 2.0
-        sort_key = (neg_cos, dist, cand_path)
-        if os.path.dirname(cand_path) == target_folder:
-            same_folder.append((sort_key, cand_path))
-        else:
-            other_folder.append((sort_key, cand_path))
-
-    same_folder.sort(key=lambda t: t[0])
-    other_folder.sort(key=lambda t: t[0])
-
-    chosen = [p for _, p in same_folder[:k_max]]
-    if len(chosen) < k_min and other_folder:
-        need = k_max - len(chosen)
-        chosen.extend(p for _, p in other_folder[:need])
-    return chosen[:k_max]
-
-
 def _escape_md_cell(val: str | None) -> str:
     return (val or "").replace("|", "\\|").replace("\n", " ").strip()
 
@@ -1870,13 +1762,14 @@ def write_review_files(
             seen_pool.add(ap)
             pool_assets.append({"asset_path": ap, "dhash": dh_map.get(ap) or _fallback_hash_hex(ap)})
 
+    siblings = SiblingIndex(pool_assets, image_vecs)
     write_drafter_raw(out_dir, audit["records"], pool_detection=eff_pool_detection)
 
     jsonl_path = os.path.join(out_dir, "description-review.jsonl")
     with open(jsonl_path, "w", encoding="utf-8") as f:
         for r in audit["records"]:
             sibs = (
-                select_siblings(r["asset_path"], pool_assets, image_vecs=image_vecs)
+                siblings.select(r["asset_path"])
                 if not r["passed_model_free"]
                 else []
             )
@@ -1952,7 +1845,7 @@ def write_review_files(
     def _fmt_link(asset: str) -> str:
         if not asset:
             return "(no image path)"
-        return f"[{asset}]({link_target(os.path.join(project, asset), out_dir)})"
+        return f"[{asset}]({link_target(project_asset(project, asset), out_dir)})"
 
     sib_mode = "dHash/DINOv2 image-only" if image_vecs else "dHash"
     ws_path = os.path.join(out_dir, "description-worksheet.md")
@@ -1974,7 +1867,7 @@ def write_review_files(
     ]
     for r in audit["flagged"]:
         target_link = _fmt_link(r["asset_path"])
-        sib_paths = select_siblings(r["asset_path"], pool_assets, image_vecs=image_vecs)
+        sib_paths = siblings.select(r["asset_path"])
         sib_links = ", ".join(_fmt_link(sp) for sp in sib_paths) if sib_paths else "(none)"
         draft_clean = _escape_md_cell(r.get("draft") or r.get("florence2_draft"))
         ed_entry = edits.get(str(r["id"]))
@@ -2465,7 +2358,7 @@ def compose_captions(
     for e in extracted:
         rid = str(e["id"])
         asset_path = e["asset_path"]
-        img_abs = os.path.join(project, asset_path) if asset_path else ""
+        img_abs = project_asset(project, asset_path) if asset_path else ""
         if not asset_path or not os.path.isfile(img_abs):
             raise DeskError("INPUT_BAD_ARGUMENT", f"record {rid!r} missing image file: {asset_path!r}")
         img_name = os.path.basename(asset_path)
@@ -2476,7 +2369,7 @@ def compose_captions(
             raise DeskError("INPUT_BAD_ARGUMENT", f"duplicate image filename or caption stem {img_name!r}")
         seen_img_names.add(img_name)
         seen_stems.add(stem)
-        img_sha = _sha256_file(img_abs)
+        img_sha = sha256_file(img_abs)
 
         leading_parts: list[dict] = []
         leading_texts: list[str] = []

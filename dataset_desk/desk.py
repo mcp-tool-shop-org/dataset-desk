@@ -30,7 +30,6 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import functools
-import hashlib
 import heapq
 import json
 import os
@@ -48,6 +47,7 @@ backends.cap_threads(backends._argv_threads())
 import numpy as np  # noqa: E402
 from dataset_desk import colab as colab_shard, description_gate, registry  # noqa: E402
 from dataset_desk.errors import EXIT_RUNTIME, DeskError  # noqa: E402
+from dataset_desk.assets import project_asset, sha256_file, _png_prompt_meta
 from dataset_desk import __version__  # noqa: E402
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
@@ -223,9 +223,9 @@ def enumerate_project_images(
                     continue
                 if isinstance(rdoc, dict) and isinstance(rdoc.get("asset_path"), str):
                     ap = rdoc["asset_path"].replace("\\", "/").strip()
-                    if ap and ap not in seen_rel:
-                        full_ap = os.path.join(abs_proj, ap)
-                        if os.path.isfile(full_ap):
+                    if ap:
+                        full_ap = project_asset(abs_proj, ap)
+                        if ap not in seen_rel and os.path.isfile(full_ap):
                             seen_rel.add(ap)
                             found.append((ap, full_ap, "records"))
     return found
@@ -1051,14 +1051,6 @@ class Item:
         return (self.record or {}).get("status") or "unrecorded"
 
 
-def sha256_file(path: str) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for block in iter(lambda: f.read(1 << 20), b""):
-            h.update(block)
-    return h.hexdigest()
-
-
 def dhash(path: str, size: int = 16) -> str:
     """The difference hash: grayscale, 17×16, each pixel against its right neighbour. 256 bits."""
     from PIL import Image
@@ -1204,84 +1196,6 @@ def _palette(im) -> list:
     tex = _texture_stats(im)
     vec = np.concatenate([hue, tone, [sat.mean(), sat.std(), val.mean(), val.std()], tex])
     return [round(float(x), 5) for x in vec]
-
-
-def _trace_sampler_text(graph: dict, link) -> str | None:
-    """Follow a sampler's positive or negative conditioning link back to its text-encoding node."""
-    visited: set[str] = set()
-    cur = link
-    while isinstance(cur, list) and cur and isinstance(cur[0], (str, int)):
-        nid = str(cur[0])
-        if nid in visited or nid not in graph:
-            break
-        visited.add(nid)
-        node = graph[nid]
-        if not isinstance(node, dict):
-            break
-        inp = node.get("inputs")
-        if not isinstance(inp, dict):
-            break
-        for key in ("text", "prompt", "text_g", "text_l"):
-            val = inp.get(key)
-            if isinstance(val, str) and val.strip():
-                return val.strip()
-        cur = inp.get("conditioning") or inp.get("conditioning_1") or inp.get("positive")
-    return None
-
-
-def _png_prompt_meta(im) -> dict:
-    """Extract seed, positive prompt, negative_prompt, UNET/checkpoint, and LoRA stack from a ComfyUI PNG tEXt
-    'prompt' chunk by following the sampler's positive and negative conditioning links."""
-    raw = (getattr(im, "info", None) or {}).get("prompt")
-    if not raw or not isinstance(raw, str):
-        return {}
-    try:
-        graph = json.loads(raw)
-    except (json.JSONDecodeError, RecursionError):
-        return {}
-    if not isinstance(graph, dict):
-        return {}
-    meta: dict = {}
-    loras = []
-    fallback_texts: list[str] = []
-    for node in graph.values():
-        if not isinstance(node, dict):
-            continue
-        cls = node.get("class_type")
-        inp = node.get("inputs")
-        if not isinstance(cls, str) or not isinstance(inp, dict):
-            continue
-        if cls in ("KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced", "RandomNoise"):
-            seed = inp.get("seed", inp.get("noise_seed"))
-            if isinstance(seed, int) and not isinstance(seed, bool):
-                meta.setdefault("seed", seed)
-            pos_txt = _trace_sampler_text(graph, inp.get("positive"))
-            if pos_txt:
-                meta.setdefault("prompt", pos_txt)
-            neg_txt = _trace_sampler_text(graph, inp.get("negative"))
-            if neg_txt:
-                meta.setdefault("negative_prompt", neg_txt)
-        elif cls in ("UNETLoader", "CheckpointLoaderSimple"):
-            name = inp.get("unet_name") or inp.get("ckpt_name")
-            if isinstance(name, str):
-                meta.setdefault("unet", name)
-        elif cls in ("LoraLoaderModelOnly", "LoraLoader"):
-            lname = inp.get("lora_name")
-            if isinstance(lname, str):
-                weight = inp.get("strength_model", 1.0)
-                if not isinstance(weight, (int, float)) or isinstance(weight, bool):
-                    weight = 1.0
-                loras.append({"name": lname, "weight": weight})
-        elif cls in ("CLIPTextEncode", "TextEncodeQwenImageEditPlus"):
-            raw_txt = inp.get("text") if isinstance(inp.get("text"), str) else inp.get("prompt")
-            txt = raw_txt.strip() if isinstance(raw_txt, str) else ""
-            if txt:
-                fallback_texts.append(txt)
-    if "prompt" not in meta and fallback_texts:
-        meta["prompt"] = fallback_texts[0]
-    if loras:
-        meta["loras"] = loras
-    return meta
 
 
 def image_stats(path: str) -> tuple[str, list, dict]:
@@ -1451,6 +1365,8 @@ def load_records(project: str) -> tuple[dict, list]:
 
         asset_raw = r.get("asset_path")
         asset = asset_raw.replace("\\", "/") if isinstance(asset_raw, str) else ""
+        if asset:
+            project_asset(project, asset)
         raw_prompt = prov.get("prompt")
         raw_aid = prov.get("asset_id")
         raw_rid = prov.get("render_id")
@@ -1584,6 +1500,13 @@ def _save_scan_cache(out: str | None, rows: list[dict]) -> None:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
+def _fill_sidecar_prompts(sidecars: dict, paths: list[str], metadata: dict) -> None:
+    for path in paths:
+        if path in sidecars and path.lower().endswith(".png"):
+            source = sidecars[path]["provenance"]
+            source["prompt"] = source.get("prompt") or metadata.get("prompt", "")
+
+
 def scan(
     project: str,
     strict: bool = False,
@@ -1620,7 +1543,7 @@ def scan(
     sidecar_scan: dict | None = None
     sidecar_by_asset: dict[str, dict] = {}
     if sidecars:
-        sidecar_scan = description_gate.scan_sidecar_project(project)
+        sidecar_scan = description_gate.scan_sidecar_project(project, defer_png=True)
         sidecar_by_asset = {r["asset_path"]: r for r in sidecar_scan["records"]}
 
     def _attach_record_and_wave(it: Item, rel: str) -> None:
@@ -1675,9 +1598,9 @@ def scan(
             if w.get("prompt") and not it.record.get("prompt"):
                 it.record["prompt"] = w["prompt"]
 
-    for rel, full, folder_lbl in enumerate_project_images(project, sidecars=sidecars):
+    for rel, _full, folder_lbl in enumerate_project_images(project, sidecars=sidecars):
         seen.add(rel)
-        sha = sha256_file(full)
+        sha = sha256_file(project_asset(project, rel))
         it = by_sha.setdefault(sha, Item(sha, [], []))
         it.paths.append(rel)
         it.folders.append(folder_lbl)
@@ -1690,7 +1613,7 @@ def scan(
     uncached = [it for it in by_sha.values() if it.sha256 not in scan_cache]
     computed_by_sha: dict[str, tuple[tuple[str, str, list, dict] | None, str | None, float]] = {}
     if threads > 1 and len(uncached) >= 8:
-        paths_to_scan = [os.path.join(project, it.paths[0]) for it in uncached]
+        paths_to_scan = [project_asset(project, it.paths[0]) for it in uncached]
         main_mod = sys.modules.get("__main__")
         main_file = getattr(main_mod, "__file__", None) if main_mod is not None else None
         strip_main_file = isinstance(main_file, str) and not os.path.isfile(main_file)
@@ -1718,7 +1641,7 @@ def scan(
             stats_res, err_text, dt = computed_by_sha[it.sha256]
             if err_text is not None:
                 if strict:
-                    _scan_image_stats(os.path.join(project, it.paths[0]))
+                    _scan_image_stats(project_asset(project, it.paths[0]))
                     raise OSError(err_text)
                 problems.append(f"{it.paths[0]}: unreadable image ({err_text})")
                 continue
@@ -1729,7 +1652,7 @@ def scan(
         else:
             t0 = time.perf_counter()
             try:
-                dh, dh_flip, pal, png_meta = _scan_image_stats(os.path.join(project, it.paths[0]))
+                dh, dh_flip, pal, png_meta = _scan_image_stats(project_asset(project, it.paths[0]))
             except Exception as e:
                 if strict:
                     raise
@@ -1740,6 +1663,7 @@ def scan(
             look_computed_now += 1
         it.dhash, it.dhash_flip, it.palette = dh, dh_flip, pal
         if png_meta:
+            _fill_sidecar_prompts(sidecar_by_asset, it.paths, png_meta)
             if it.record is None:
                 it.record = {"id": None, "status": None, "explanation": None,
                              "prompt": png_meta.get("prompt"), "recorded": False}
@@ -1968,7 +1892,7 @@ def index(
         pass
     t0 = time.time()
     todo = [it for it in items if it.sha256 not in old_img]
-    new = emb.images([os.path.join(project, it.paths[0]) for it in todo]) if todo else None
+    new = emb.images([project_asset(project, it.paths[0]) for it in todo]) if todo else None
     if new is not None:
         for it, v in zip(todo, new, strict=True):
             old_img[it.sha256] = v
@@ -2481,7 +2405,7 @@ def coverage(items: list[Item], img: np.ndarray, subjects: list[str], qv: np.nda
 # ---- the report ------------------------------------------------------------------------------------------------
 
 def _link(project: str, report_dir: str, it: Item) -> str:
-    return f"[{it.paths[0]}]({description_gate.link_target(os.path.join(project, it.paths[0]), report_dir)})"
+    return f"[{it.paths[0]}]({description_gate.link_target(project_asset(project, it.paths[0]), report_dir)})"
 
 
 def _status_label(it: Item) -> str:
