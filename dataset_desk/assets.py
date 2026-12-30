@@ -11,6 +11,10 @@ from functools import lru_cache
 from dataset_desk.errors import DeskError
 
 
+class LinkedAssetError(DeskError):
+    """A linked entry may be omitted during discovery, but never opened."""
+
+
 def project_asset(project: str, relative: str) -> str:
     """Validate record paths using both path grammars regardless of the current OS."""
     win = PureWindowsPath(relative)
@@ -25,7 +29,7 @@ def project_asset(project: str, relative: str) -> str:
         except FileNotFoundError:
             continue
         if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-            raise DeskError("INPUT_BAD_ARGUMENT", f"linked project asset: {relative!r}")
+            raise LinkedAssetError("INPUT_BAD_ARGUMENT", f"linked project asset: {relative!r}")
     if not path.resolve().is_relative_to(root):
         raise DeskError("INPUT_BAD_ARGUMENT", f"asset outside project: {relative!r}")
     return os.path.join(project, win.as_posix())

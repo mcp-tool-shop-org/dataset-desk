@@ -47,7 +47,7 @@ backends.cap_threads(backends._argv_threads())
 import numpy as np  # noqa: E402
 from dataset_desk import colab as colab_shard, description_gate, registry  # noqa: E402
 from dataset_desk.errors import EXIT_RUNTIME, DeskError  # noqa: E402
-from dataset_desk.assets import project_asset, sha256_file, _png_prompt_meta
+from dataset_desk.assets import LinkedAssetError, project_asset, sha256_file, _png_prompt_meta
 from dataset_desk import __version__  # noqa: E402
 
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
@@ -206,29 +206,37 @@ def enumerate_project_images(
                     seen_rel.add(rel)
                     found.append((rel, full, folder))
 
-    if include_record_assets:
-        rec_dir = os.path.join(abs_proj, "records")
-        if os.path.isdir(rec_dir):
+    return _record_assets(abs_proj, seen_rel, found) if include_record_assets else found
+
+
+def _record_assets(abs_proj: str, seen_rel: set[str], found: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+    blocked_links: set[str] = set()
+    rec_dir = os.path.join(abs_proj, "records")
+    if os.path.isdir(rec_dir):
+        try:
+            rec_files = sorted(os.listdir(rec_dir))
+        except OSError:
+            rec_files = []
+        for rf in rec_files:
+            if not rf.endswith(".json"):
+                continue
             try:
-                rec_files = sorted(os.listdir(rec_dir))
-            except OSError:
-                rec_files = []
-            for rf in rec_files:
-                if not rf.endswith(".json"):
-                    continue
-                try:
-                    with open(os.path.join(rec_dir, rf), encoding="utf-8") as fh:
-                        rdoc = json.load(fh)
-                except (OSError, json.JSONDecodeError):
-                    continue
-                if isinstance(rdoc, dict) and isinstance(rdoc.get("asset_path"), str):
-                    ap = rdoc["asset_path"].replace("\\", "/").strip()
-                    if ap:
+                with open(os.path.join(rec_dir, rf), encoding="utf-8") as fh:
+                    rdoc = json.load(fh)
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(rdoc, dict) and isinstance(rdoc.get("asset_path"), str):
+                ap = rdoc["asset_path"].replace("\\", "/").strip()
+                if ap:
+                    try:
                         full_ap = project_asset(abs_proj, ap)
-                        if ap not in seen_rel and os.path.isfile(full_ap):
-                            seen_rel.add(ap)
-                            found.append((ap, full_ap, "records"))
-    return found
+                    except LinkedAssetError:
+                        blocked_links.add(ap)
+                        continue
+                    if ap not in seen_rel and os.path.isfile(full_ap):
+                        seen_rel.add(ap)
+                        found.append((ap, full_ap, "records"))
+    return [entry for entry in found if entry[0] not in blocked_links]
 
 
 def _parse_pool_tag_value(raw_tag: object, source_label: str) -> str | None:
