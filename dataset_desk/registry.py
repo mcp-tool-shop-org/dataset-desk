@@ -9,19 +9,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 
-@dataclass(frozen=True)
-class EmbedderSpec:
-    """One registered embedding model and its resource/provenance contract."""
+class _ModelSpecCompatMixin:
+    """Shared compatibility accessors for frozen registry spec dataclasses."""
 
-    name: str
-    repo: str
-    revision: str
-    licence: str
-    modalities: tuple[str, ...]
     loader: str
     vram_mib: int
-    dim: int = 768
-    max_tokens: int = 0
 
     @property
     def loader_kind(self) -> str:
@@ -46,6 +38,21 @@ class EmbedderSpec:
 
     def __contains__(self, key: str) -> bool:
         return hasattr(self, key)
+
+
+@dataclass(frozen=True)
+class EmbedderSpec(_ModelSpecCompatMixin):
+    """One registered embedding model and its resource/provenance contract."""
+
+    name: str
+    repo: str
+    revision: str
+    licence: str
+    modalities: tuple[str, ...]
+    loader: str
+    vram_mib: int
+    dim: int = 768
+    max_tokens: int = 0
 
 
 REGISTRY: dict[str, EmbedderSpec] = {
@@ -142,7 +149,7 @@ def resolve_backend(backend: str | None, task: str = "images") -> str:
 
 
 @dataclass(frozen=True)
-class DrafterSpec:
+class DrafterSpec(_ModelSpecCompatMixin):
     """One registered blind image drafter and its resource/provenance contract.
 
     Drafters are generative captioning models only (`is_arm_model=False`): they never score, rank, or accept
@@ -157,30 +164,6 @@ class DrafterSpec:
     vram_mib: int
     gated: bool = False
     is_arm_model: bool = False
-
-    @property
-    def loader_kind(self) -> str:
-        return self.loader
-
-    @property
-    def vram_budget(self) -> int:
-        return self.vram_mib
-
-    @property
-    def vram_budget_mib(self) -> int:
-        return self.vram_mib
-
-    def to_dict(self) -> dict:
-        return asdict(self)
-
-    def __getitem__(self, key: str):
-        return getattr(self, key)
-
-    def get(self, key: str, default=None):
-        return getattr(self, key, default)
-
-    def __contains__(self, key: str) -> bool:
-        return hasattr(self, key)
 
 
 DRAFTER_REGISTRY: dict[str, DrafterSpec] = {

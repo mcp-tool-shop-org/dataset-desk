@@ -6,7 +6,7 @@
   ],
   "breaks": [
     {
-      "doors": 2,
+      "doors": 3,
       "importedBy": [
         "fuzz",
         "scripts"
@@ -19,7 +19,7 @@
       "partLabel": "dataset_desk"
     },
     {
-      "doors": 1,
+      "doors": 2,
       "importedBy": [],
       "importedByTests": [
         "tests"
@@ -27,78 +27,87 @@
       "kind": "part",
       "name": "fuzz",
       "partLabel": "fuzz"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "scripts",
+      "partLabel": "scripts"
+    },
+    {
+      "doors": 2,
+      "importedBy": [],
+      "importedByTests": [],
+      "kind": "part",
+      "name": "tests",
+      "partLabel": "tests"
     }
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 16,
       "assigned": 0,
-      "changed": 9,
+      "changed": 20,
       "moved": 0,
-      "parts": 5,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports dataset_desk.",
-        "subjects": [
-          "fuzz",
-          "dataset_desk"
-        ]
-      },
-      {
-        "kind": "import-added",
-        "sentence": "tests now imports fuzz.",
-        "subjects": [
-          "tests",
-          "fuzz"
-        ]
-      },
-      {
         "kind": "door",
-        "sentence": "CI's push trigger now also names `fuzz/**`, `site/package*.json` and `uv.lock`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "CI now also checks fuzz/.",
+        "sentence": "CI now also runs scripts/check_complexity.py.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "fuzz/"
+          "scripts/check_complexity.py"
         ]
       },
       {
         "kind": "door",
-        "sentence": "Release now also starts when a tag matching `v*` is pushed.",
+        "sentence": "Release now also runs scripts/check_complexity.py and tests/.",
         "subjects": [
-          ".github/workflows/release.yml"
+          ".github/workflows/release.yml",
+          "scripts/check_complexity.py",
+          "tests/"
         ]
       },
       {
         "kind": "door",
-        "sentence": "And 3 more changes to doors.",
-        "subjects": []
+        "sentence": "Release now also checks dataset_desk/, fuzz/ and scripts/.",
+        "subjects": [
+          ".github/workflows/release.yml",
+          "dataset_desk/",
+          "fuzz/",
+          "scripts/"
+        ]
       },
       {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
+        "kind": "landing",
+        "sentence": ".github/workflows/release.yml is now read by tests/test_project_assets.py.",
         "subjects": [
-          "fuzz"
+          ".github/workflows/release.yml",
+          "tests/test_project_assets.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "dataset_desk/stopwords.txt is now also read by dataset_desk/caption_rules.py.",
+        "subjects": [
+          "dataset_desk/stopwords.txt",
+          "dataset_desk/caption_rules.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "5 files added and 9 changed content, across 5 parts.",
+        "sentence": "16 files added and 20 changed content, across 7 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "4a6427660349f7d218664d076d36af5d491b1526",
-      "generatedAt": "2026-12-05T19:22:31.310Z"
+      "commit": "0d1ec799f3cb45956a7544844a5fab5a14b17c13",
+      "generatedAt": "2026-12-08T17:22:42.592Z"
     },
     "unchanged": false
   },
@@ -106,7 +115,7 @@
     {
       "a": "tests/test_backends.py",
       "b": "tests/test_desk.py",
-      "either": 5,
+      "either": 7,
       "partLabels": [
         "tests",
         "tests"
@@ -116,10 +125,10 @@
         "tests"
       ],
       "relation": "inside",
-      "shared": 5
+      "shared": 6
     },
     {
-      "a": "dataset_desk/backends.py",
+      "a": "dataset_desk/registry.py",
       "b": "tests/test_desk.py",
       "either": 6,
       "partLabels": [
@@ -131,12 +140,12 @@
         "tests"
       ],
       "relation": "b-imports-a",
-      "shared": 4
+      "shared": 5
     },
     {
-      "a": "dataset_desk/desk.py",
+      "a": "dataset_desk/registry.py",
       "b": "tests/test_backends.py",
-      "either": 9,
+      "either": 7,
       "partLabels": [
         "dataset_desk",
         "tests"
@@ -147,17 +156,47 @@
       ],
       "relation": "b-imports-a",
       "shared": 5
+    },
+    {
+      "a": "dataset_desk/backends.py",
+      "b": "tests/test_desk.py",
+      "either": 8,
+      "partLabels": [
+        "dataset_desk",
+        "tests"
+      ],
+      "parts": [
+        "dataset_desk",
+        "tests"
+      ],
+      "relation": "b-imports-a",
+      "shared": 5
+    },
+    {
+      "a": "dataset_desk/__init__.py",
+      "b": "site/src/site-config.ts",
+      "either": 10,
+      "partLabels": [
+        "dataset_desk",
+        "the site"
+      ],
+      "parts": [
+        "dataset_desk",
+        "site"
+      ],
+      "relation": "none",
+      "shared": 6
     }
   ],
   "changesTogetherNote": [
-    "2 files changed together with their own tests, as expected.",
-    "Confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions.",
-    "Window: 180 days; a pair counts from 3 shared commits, since the window holds fewer than 30 qualifying commits."
+    "1 file changed together with its own test, as expected.",
+    "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
+    "Window: 180 days; a pair counts from 3 shared commits, since 1 source file reaches 10 revisions; the floor rises to 10 when 25 do."
   ],
-  "changesTogetherWithTests": 2,
-  "commit": "0d1ec799f3cb45956a7544844a5fab5a14b17c13",
+  "changesTogetherWithTests": 1,
+  "commit": "a7ebc39c7715cfd9be5a86c33d821f8f0cba40dc",
   "defaultBranch": "main",
-  "derived": "7 parts, mostly Python (22 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.",
+  "derived": "7 parts, mostly Python (37 files), shell (3), CSS (2), TypeScript (2), Astro (1) and JavaScript (1). Work enters through 5 doors; the busiest is CI, which reaches 5 parts. It publishes to PyPI. It deploys a site to GitHub Pages. People run dataset-desk.",
   "doors": [
     {
       "checks": [
@@ -176,7 +215,7 @@
         {
           "boundary": "dataset_desk",
           "depth": 0,
-          "files": 7
+          "files": 19
         },
         {
           "boundary": "fuzz",
@@ -191,19 +230,20 @@
         {
           "boundary": "scripts",
           "depth": 0,
-          "files": 4
+          "files": 5
         },
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 10
+          "files": 12
         }
       ],
       "runs": [
+        "scripts/check_complexity.py",
         "verify.sh",
         "tests/"
       ],
-      "runsCount": 2,
+      "runsCount": 3,
       "runsMore": 0,
       "sends": [
         "uploads coverage to Codecov"
@@ -212,6 +252,56 @@
       "triggers": [
         "on a pull request to main",
         "on a push to main touching 10 paths",
+        "or by hand"
+      ]
+    },
+    {
+      "checks": [
+        "dataset_desk/",
+        "fuzz/",
+        "scripts/"
+      ],
+      "checksCount": 3,
+      "checksMore": 0,
+      "file": ".github/workflows/release.yml",
+      "id": ".github/workflows/release.yml",
+      "landings": [],
+      "name": "Release",
+      "pushes": false,
+      "reach": [
+        {
+          "boundary": "dataset_desk",
+          "depth": 0,
+          "files": 19
+        },
+        {
+          "boundary": "fuzz",
+          "depth": 0,
+          "files": 1
+        },
+        {
+          "boundary": "scripts",
+          "depth": 0,
+          "files": 5
+        },
+        {
+          "boundary": "tests",
+          "depth": 0,
+          "files": 12
+        }
+      ],
+      "runs": [
+        "scripts/check_complexity.py",
+        "tests/"
+      ],
+      "runsCount": 2,
+      "runsMore": 0,
+      "sends": [
+        "publishes to PyPI, creates a GitHub release, and uploads dist/* to the release, on a tag push"
+      ],
+      "stages": [],
+      "triggers": [
+        "when a tag matching `v*` is pushed",
         "or by hand"
       ]
     },
@@ -273,28 +363,6 @@
       "checks": [],
       "checksCount": 0,
       "checksMore": 0,
-      "file": ".github/workflows/release.yml",
-      "id": ".github/workflows/release.yml",
-      "landings": [],
-      "name": "Release",
-      "pushes": false,
-      "reach": [],
-      "runs": [],
-      "runsCount": 0,
-      "runsMore": 0,
-      "sends": [
-        "publishes to PyPI, creates a GitHub release, and uploads dist/* to the release, on a tag push"
-      ],
-      "stages": [],
-      "triggers": [
-        "when a tag matching `v*` is pushed",
-        "or by hand"
-      ]
-    },
-    {
-      "checks": [],
-      "checksCount": 0,
-      "checksMore": 0,
       "file": "pyproject.toml",
       "id": "pyproject.toml#dataset-desk",
       "kind": "command",
@@ -305,7 +373,7 @@
         {
           "boundary": "dataset_desk",
           "depth": 0,
-          "files": 6
+          "files": 18
         }
       ],
       "runs": [
@@ -326,19 +394,35 @@
       "from": "fuzz",
       "fromTests": false,
       "to": "dataset_desk"
+    },
+    {
+      "from": "scripts",
+      "fromTests": false,
+      "to": "dataset_desk"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "to": "dataset_desk"
+    },
+    {
+      "from": "tests",
+      "fromTests": true,
+      "to": "fuzz"
     }
   ],
   "engine": "1.28.0",
   "generated": [],
-  "generatedAt": "2026-12-08T17:22:42.592Z",
+  "generatedAt": "2027-01-02T02:54:36.655Z",
   "limits": [
     "3 imports could not be resolved: `scripts/colab/desk_bundle_now.py` imports a path built at run time; `tests/test_colab_draft_lane.py` imports a path built at run time; `tests/test_training_captions.py` imports a path built at run time.",
-    "6 writes and 7 reads use paths built at run time and are not named here.",
-    "30 writes and 89 reads go to a path their caller passes, not to this repository.",
-    "15 writes and 2 reads go to the directory the command is run in (desk-out/), not to this repository.",
+    "10 writes and 9 reads use paths built at run time and are not named here.",
+    "42 writes and 94 reads go to a path their caller passes, not to this repository.",
     "7 writes and 10 reads go to a temporary directory, not to this repository.",
-    "5 writes and 2 reads go to the directory the command is run in (desk-out/) or a path their caller passes, not to this repository.",
-    "Statistics confidence is low: fewer than 30 qualifying commits in the window, and fewer than 25 source files reach 10 revisions."
+    "6 writes go to the directory the command is run in (desk-out/), not to this repository.",
+    "2 writes go to the directory the command is run in (desk-out/) or a path their caller passes, not to this repository.",
+    "1 write goes to the home directory (.cache/ and dataset-desk/), not to this repository.",
+    "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
   ],
   "mainDoor": ".github/workflows/ci.yml",
   "partLabels": {
@@ -354,21 +438,31 @@
   "readers": [],
   "repo": "mcp-tool-shop-org/dataset-desk",
   "sequences": [],
+  "startBeside": [
+    {
+      "files": [
+        "dataset_desk/records.py"
+      ],
+      "from": "dataset_desk/desk.py"
+    }
+  ],
   "startDoor": "pyproject.toml#dataset-desk",
   "startHere": [
     "dataset_desk/desk.py",
+    "dataset_desk/pools.py",
+    "dataset_desk/assets.py",
     "dataset_desk/errors.py"
   ],
-  "startReason": "This path follows dataset-desk (a command people run) from its entry, since CI runs only tests and checks.",
+  "startReason": "This path follows dataset-desk (a command people run) from its entry, since CI runs only tests, scripts that import no code here and checks.",
   "summary": "dataset-desk: a review desk for visual datasets — duplicates, outliers, search, and a model-free description gate.",
   "summaryFrom": "person",
-  "testFiles": 10,
+  "testFiles": 12,
   "testedBy": {
-    "dataset_desk": 8,
+    "dataset_desk": 10,
     "scripts": 0
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 6,
+  "unnamedWrites": 10,
   "unread": [],
   "unreadFiles": 0,
   "unreadNote": [],
