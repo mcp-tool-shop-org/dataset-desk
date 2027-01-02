@@ -96,6 +96,62 @@ def _trace_sampler_text(graph: dict, link) -> str | None:
     return None
 
 
+_SAMPLER_CLASSES = frozenset({
+    "KSampler",
+    "KSamplerAdvanced",
+    "SamplerCustom",
+    "SamplerCustomAdvanced",
+    "RandomNoise",
+})
+_MODEL_LOADER_CLASSES = frozenset({"UNETLoader", "CheckpointLoaderSimple"})
+_LORA_LOADER_CLASSES = frozenset({"LoraLoaderModelOnly", "LoraLoader"})
+_TEXT_ENCODE_CLASSES = frozenset({"CLIPTextEncode", "TextEncodeQwenImageEditPlus"})
+
+
+def _apply_sampler_node(graph: dict, inp: dict, meta: dict) -> None:
+    seed = inp.get("seed", inp.get("noise_seed"))
+    if isinstance(seed, int) and not isinstance(seed, bool):
+        meta.setdefault("seed", seed)
+    pos_txt = _trace_sampler_text(graph, inp.get("positive"))
+    if pos_txt:
+        meta.setdefault("prompt", pos_txt)
+    neg_txt = _trace_sampler_text(graph, inp.get("negative"))
+    if neg_txt:
+        meta.setdefault("negative_prompt", neg_txt)
+
+
+def _apply_lora_node(inp: dict, loras: list[dict]) -> None:
+    lname = inp.get("lora_name")
+    if not isinstance(lname, str):
+        return
+    weight = inp.get("strength_model", 1.0)
+    if not isinstance(weight, (int, float)) or isinstance(weight, bool):
+        weight = 1.0
+    loras.append({"name": lname, "weight": weight})
+
+
+def _apply_prompt_node(graph: dict, node: object, meta: dict, loras: list[dict], fallback_texts: list[str]) -> None:
+    if not isinstance(node, dict):
+        return
+    cls = node.get("class_type")
+    inp = node.get("inputs")
+    if not isinstance(cls, str) or not isinstance(inp, dict):
+        return
+    if cls in _SAMPLER_CLASSES:
+        _apply_sampler_node(graph, inp, meta)
+    elif cls in _MODEL_LOADER_CLASSES:
+        name = inp.get("unet_name") or inp.get("ckpt_name")
+        if isinstance(name, str):
+            meta.setdefault("unet", name)
+    elif cls in _LORA_LOADER_CLASSES:
+        _apply_lora_node(inp, loras)
+    elif cls in _TEXT_ENCODE_CLASSES:
+        raw_txt = inp.get("text") if isinstance(inp.get("text"), str) else inp.get("prompt")
+        txt = raw_txt.strip() if isinstance(raw_txt, str) else ""
+        if txt:
+            fallback_texts.append(txt)
+
+
 def _png_prompt_meta(im) -> dict:
     """Extract seed, positive prompt, negative_prompt, UNET/checkpoint, and LoRA stack from a ComfyUI PNG tEXt
     'prompt' chunk by following the sampler's positive and negative conditioning links."""
@@ -109,41 +165,10 @@ def _png_prompt_meta(im) -> dict:
     if not isinstance(graph, dict):
         return {}
     meta: dict = {}
-    loras = []
+    loras: list[dict] = []
     fallback_texts: list[str] = []
     for node in graph.values():
-        if not isinstance(node, dict):
-            continue
-        cls = node.get("class_type")
-        inp = node.get("inputs")
-        if not isinstance(cls, str) or not isinstance(inp, dict):
-            continue
-        if cls in ("KSampler", "KSamplerAdvanced", "SamplerCustom", "SamplerCustomAdvanced", "RandomNoise"):
-            seed = inp.get("seed", inp.get("noise_seed"))
-            if isinstance(seed, int) and not isinstance(seed, bool):
-                meta.setdefault("seed", seed)
-            pos_txt = _trace_sampler_text(graph, inp.get("positive"))
-            if pos_txt:
-                meta.setdefault("prompt", pos_txt)
-            neg_txt = _trace_sampler_text(graph, inp.get("negative"))
-            if neg_txt:
-                meta.setdefault("negative_prompt", neg_txt)
-        elif cls in ("UNETLoader", "CheckpointLoaderSimple"):
-            name = inp.get("unet_name") or inp.get("ckpt_name")
-            if isinstance(name, str):
-                meta.setdefault("unet", name)
-        elif cls in ("LoraLoaderModelOnly", "LoraLoader"):
-            lname = inp.get("lora_name")
-            if isinstance(lname, str):
-                weight = inp.get("strength_model", 1.0)
-                if not isinstance(weight, (int, float)) or isinstance(weight, bool):
-                    weight = 1.0
-                loras.append({"name": lname, "weight": weight})
-        elif cls in ("CLIPTextEncode", "TextEncodeQwenImageEditPlus"):
-            raw_txt = inp.get("text") if isinstance(inp.get("text"), str) else inp.get("prompt")
-            txt = raw_txt.strip() if isinstance(raw_txt, str) else ""
-            if txt:
-                fallback_texts.append(txt)
+        _apply_prompt_node(graph, node, meta, loras, fallback_texts)
     if "prompt" not in meta and fallback_texts:
         meta["prompt"] = fallback_texts[0]
     if loras:
